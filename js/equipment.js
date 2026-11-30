@@ -4,7 +4,6 @@
         const dbTelescopiBase = [
             { nome: "Samyang 135mm f/2",         focale: 135,  diametro: 67,  otaType: "photo",   deltaT: 10  },
             { nome: "Explore Scientific Comet Hunter 152", focale: 731, diametro: 152, otaType: "newton", deltaT: 4.0 },  // Mak-Newton f/4.8
-            { nome: "ZWO Seestar S50",           focale: 250,  diametro: 50,  otaType: "special", deltaT: 10  },
             { nome: "ZWO FF65 APO",              focale: 416,  diametro: 65,  otaType: "apo",     deltaT: 2.0 },
             { nome: "William Optics RedCat 51",              focale: 250,  diametro: 51,  otaType: "apo",     deltaT: 2.0 },
             { nome: "William Optics RedCat 71",              focale: 350,  diametro: 71,  otaType: "apo",     deltaT: 2.0 },
@@ -31,13 +30,8 @@
             { nome: "Celestron C8 SCT",          focale: 2032, diametro: 203, otaType: "sct",     deltaT: 0.8 },
             { nome: "Celestron C8 @ f/6.3",      focale: 1280, diametro: 203, otaType: "sct",     deltaT: 0.8 },
             // ── 9.0: telescopi aggiunti (schede produttori / guide 2026) ──
-            { nome: "ZWO Seestar S30",            focale: 150,  diametro: 30,  otaType: "special", deltaT: 10 },
-            { nome: "ZWO Seestar S30 Pro",        focale: 160,  diametro: 30,  otaType: "special", deltaT: 10 },
             { nome: "ZWO FF80 APO",               focale: 600,  diametro: 80,  otaType: "apo",     deltaT: 2.0 },
             { nome: "ZWO FF107 APO",              focale: 749,  diametro: 107, otaType: "apo",     deltaT: 2.0 },
-            { nome: "DwarfLab DWARF 3",           focale: 150,  diametro: 35,  otaType: "special", deltaT: 10 },
-            { nome: "Vaonis Vespera II",          focale: 250,  diametro: 50,  otaType: "special", deltaT: 10 },
-            { nome: "Celestron Origin (RASA 6)",  focale: 335,  diametro: 152, otaType: "sct",     deltaT: 1.0 },
             { nome: "Celestron EdgeHD 11",        focale: 2800, diametro: 280, otaType: "sct",     deltaT: 0.8 },
             { nome: "Askar SQA55",                focale: 264,  diametro: 55,  otaType: "apo",     deltaT: 2.0 },
             { nome: "Askar 71F",                  focale: 490,  diametro: 71,  otaType: "apo",     deltaT: 2.0 },
@@ -54,6 +48,32 @@
             { nome: "Apertura 75Q",               focale: 405,  diametro: 75,  otaType: "apo",     deltaT: 2.0 },
             { nome: "Apertura CarbonStar 150",    focale: 600,  diametro: 150, otaType: "newton",  deltaT: 4.0 },
             { nome: "Apertura CarbonStar 200",    focale: 800,  diametro: 200, otaType: "newton",  deltaT: 4.0 },
+        ];
+
+        // ── 9.x: SMART TELESCOPE — ottica e sensore integrato (30/11/2026) ──────
+        // Fonti: schede produttori/rivenditori e recensioni tecniche (claude/ADP_smart_telescope.md).
+        // sens: area del sensore effettivamente usata (pixel usati × dimensione pixel), in mm;
+        // Seestar e Unistellar lavorano in verticale (w < h). Tutti a colori.
+        // I nomi già presenti nella 9.1 restano invariati (valori salvati); "DwarfLab DWARF 3"
+        // → "DWARFLAB DWARF 3" è ricondotto da _adpTelescopioCompat (stessa focale e diametro).
+        const dbSmartTelescopi = [
+            { nome: "ZWO Seestar S30",                   focale: 150, diametro: 30,  otaType: "special", deltaT: 10,  sens: { nome: "IMX662",      w: 3.13,  h: 5.57,  p: 2.9  } },
+            { nome: "ZWO Seestar S30 Pro",               focale: 160, diametro: 30,  otaType: "special", deltaT: 10,  sens: { nome: "IMX585",      w: 6.26,  h: 11.14, p: 2.9  } },
+            { nome: "ZWO Seestar S50",                   focale: 250, diametro: 50,  otaType: "special", deltaT: 10,  sens: { nome: "IMX462",      w: 3.13,  h: 5.57,  p: 2.9  } },
+            { nome: "ZWO Seestar S50 Pro",               focale: 260, diametro: 50,  otaType: "special", deltaT: 10,  sens: { nome: "4K 1/1.2in",  w: 6.26,  h: 11.14, p: 2.9  } },
+            { nome: "DWARFLAB DWARF II",                 focale: 100, diametro: 24,  otaType: "special", deltaT: 10,  sens: { nome: "IMX415",      w: 5.57,  h: 3.13,  p: 1.45 } },
+            { nome: "DWARFLAB DWARF 3",                  focale: 150, diametro: 35,  otaType: "special", deltaT: 10,  sens: { nome: "IMX678",      w: 7.68,  h: 4.32,  p: 2.0  } },
+            { nome: "DWARFLAB DWARF mini",               focale: 150, diametro: 30,  otaType: "special", deltaT: 10,  sens: { nome: "IMX662",      w: 5.57,  h: 3.13,  p: 2.9  } },
+            { nome: "DWARFLAB Draco",                    focale: 340, diametro: 90,  otaType: "special", deltaT: 10,  sens: { nome: "OV50Q40 bin2", w: 9.83, h: 7.37,  p: 2.4  } },
+            { nome: "Vaonis Vespera",                    focale: 200, diametro: 50,  otaType: "special", deltaT: 10,  sens: { nome: "IMX462",      w: 5.57,  h: 3.13,  p: 2.9  } },
+            { nome: "Vaonis Vespera II",                 focale: 250, diametro: 50,  otaType: "special", deltaT: 10,  sens: { nome: "IMX585",      w: 11.14, h: 6.26,  p: 2.9  } },
+            { nome: "Vaonis Vespera 3",                  focale: 245, diametro: 50,  otaType: "special", deltaT: 10,  sens: { nome: "IMX585",      w: 11.14, h: 6.26,  p: 2.9  } },
+            { nome: "Vaonis Vespera Pro",                focale: 250, diametro: 50,  otaType: "special", deltaT: 10,  sens: { nome: "IMX676",      w: 7.07,  h: 7.07,  p: 2.0  } },
+            { nome: "Vaonis Vespera Pro II",             focale: 245, diametro: 50,  otaType: "special", deltaT: 10,  sens: { nome: "IMX676",      w: 7.07,  h: 7.07,  p: 2.0  } },
+            { nome: "Unistellar eVscope 2 / eQuinox 2",  focale: 450, diametro: 114, otaType: "special", deltaT: 10,  sens: { nome: "IMX347",      w: 4.48,  h: 5.97,  p: 2.9  } },
+            { nome: "Unistellar Odyssey / Odyssey Pro",  focale: 320, diametro: 85,  otaType: "special", deltaT: 10,  sens: { nome: "IMX415",      w: 3.13,  h: 4.19,  p: 1.45 } },
+            { nome: "Celestron Origin (RASA 6)",         focale: 335, diametro: 152, otaType: "sct",     deltaT: 1.0, sens: { nome: "IMX178",      w: 7.43,  h: 4.99,  p: 2.4  } },
+            { nome: "Celestron Origin Mark II (RASA 6)", focale: 335, diametro: 152, otaType: "sct",     deltaT: 1.0, sens: { nome: "IMX678",      w: 7.71,  h: 4.36,  p: 2.0  } },
         ];
 
         // ── Mappa globale nome→{otaType,deltaT} per lookup rapido ──────────────
@@ -279,6 +299,11 @@
                 customTels.forEach(t => g.appendChild(nuovaOpt(t, true)));
                 selTel.appendChild(g);
             }
+            // 9.x: smart telescope in un gruppo unico (sensore integrato: vedi _adpSmart* in fondo al file)
+            let gSmart = document.createElement('optgroup');
+            gSmart.label = '🤖 ' + _adpSmartT('smart_group');
+            dbSmartTelescopi.slice().sort((a, b) => a.nome.localeCompare(b.nome)).forEach(st => gSmart.appendChild(nuovaOpt(st, false)));
+            selTel.appendChild(gSmart);
             const MARCHE2 = ['Explore Scientific', 'Sky-Watcher', 'William Optics'];   // marche di due parole
             const marca = t => MARCHE2.find(m => t.nome.indexOf(m + ' ') === 0) || t.nome.split(' ')[0];
             const perMarca = {};
@@ -324,6 +349,19 @@
                 });
                 selCam.appendChild(grp);
             });
+            // 9.x: sensori integrati degli smart telescope — impostati solo dalla scelta del telescopio
+            let gInt = document.createElement('optgroup');
+            gInt.label = '🤖 ' + _adpSmartT('smart_sensors_group');
+            dbSmartTelescopi.slice().sort((a, b) => a.nome.localeCompare(b.nome)).forEach(st => {
+                let opt = document.createElement('option');
+                opt.value = _adpSmartCamValue(st);
+                opt.textContent = '🔒 ' + _adpSmartCamNome(st);
+                opt.dataset.tipo = 'C';
+                opt.dataset.smart = '1';
+                opt.disabled = true;
+                gInt.appendChild(opt);
+            });
+            selCam.appendChild(gInt);
         }
 
         function applicaPresetTelescopio() { 
@@ -676,6 +714,7 @@
                 if (el) el.addEventListener('input', salvaImpostazioniStrumento);
             });
             if (typeof _adpPresetInit === 'function') _adpPresetInit();
+            if (typeof _adpSmartInit === 'function') _adpSmartInit();      // 9.x: smart telescope (dopo A20)
         }
 
         // ── Preset telescopio/camera modificato a mano → "✎ Personalizzato" + avviso ──
@@ -803,4 +842,233 @@
                 }
                 _adpPresetRefresh(kind);
             });
+        }
+
+
+        // ══════════════════════════════════════════════════════════════════
+        // ── 9.x: SMART TELESCOPE — sensore integrato associato e bloccato (30/11/2026) ──
+        // Scegliendo uno smart telescope: focale, diametro e sensore integrato vengono impostati,
+        // i campi bloccati (sola lettura) e il menu sensori fisso; riquadro informativo sotto il
+        // menu con "ℹ️ Info" e popup (finché non si spunta "Non mostrare più").
+        // "Crea personalizzato da questo modello" sblocca i campi già compilati: modificandoli, il
+        // meccanismo "✎ Personalizzato" (A20) mostra il modello di partenza e i pulsanti "Salva"
+        // creano telescopio e sensore personalizzati. All'avvio un setup salvato con uno smart
+        // telescope riceve il sensore integrato (con popup se qualcosa è cambiato).
+        // Il gain (A25) non viene toccato.
+        // ══════════════════════════════════════════════════════════════════
+        const _ADP_SMART_LOCK_IDS = ['focal-length', 'aperture', 'sensor-width', 'sensor-height', 'pixel-size'];
+        const _ADP_SMART_IT = {        // testi di riserva se manca la traduzione in i18n.js
+            smart_group: 'Smart telescope',
+            smart_sensors_group: 'Sensori integrati (smart telescope)',
+            smart_notice: 'Smart telescope: sensore integrato {cam} impostato automaticamente, campi bloccati.',
+            smart_info: 'Info',
+            smart_locked_tip: 'Valore dello smart telescope. Per modificarlo: ℹ️ Info → «Crea personalizzato da questo modello».',
+            smart_pop_title: 'Smart telescope: {tel}',
+            smart_pop_p1: 'Il sensore è integrato nel telescopio: l’app ha impostato automaticamente <b>{cam}</b> ({w} × {h} mm, pixel {p} µm, colore).',
+            smart_pop_p2: 'Telescopio e sensore sono bloccati, così FOV e Analisi Strategica usano sempre i dati corretti.',
+            smart_pop_tip: '💡 Vuoi valori diversi? Con «Crea personalizzato da questo modello» i campi si sbloccano già compilati: modificali e usa i pulsanti «Salva» del Setup per creare un <b>telescopio personalizzato</b> e un <b>sensore personalizzato</b>. Li ritrovi in «I miei telescopi» e «I miei sensori».',
+            smart_pop_nomore: 'Non mostrare più questo messaggio',
+            smart_pop_ok: 'Ho capito',
+            smart_pop_custom: 'Crea personalizzato da questo modello',
+            smart_unlocked: 'Campi sbloccati: modifica i valori e usa «Salva» per creare telescopio e sensore personalizzati.'
+        };
+        let _adpSmartSbloccato = '';   // valore del telescopio sbloccato con "Crea personalizzato" (fino al prossimo cambio)
+
+        function _adpSmartT(k) {
+            let v = (typeof t === 'function') ? t(k) : k;
+            return (v && v !== k) ? v : (_ADP_SMART_IT[k] || k);
+        }
+        function _adpSmartTelValue(st) { return st.focale + ',' + st.diametro + ',' + st.nome; }
+        function _adpSmartCamNome(st)  { return st.nome + ' · ' + st.sens.nome; }
+        function _adpSmartCamValue(st) { return st.sens.w + ',' + st.sens.h + ',' + st.sens.p + ',' + _adpSmartCamNome(st); }
+        function _adpSmartDaValore(v)  { return dbSmartTelescopi.find(st => _adpSmartTelValue(st) === v) || null; }
+        // Smart telescope scelto nel menu (null se il menu mostra altro, compreso "✎ Personalizzato")
+        function _adpSmartAttivo() {
+            let sel = document.getElementById('preset-telescope');
+            return sel ? _adpSmartDaValore(sel.value) : null;
+        }
+        // true se il valore (anche "__custom__|…") è un sensore integrato
+        function _adpSmartCamIntegrato(v) {
+            v = String(v || '');
+            if (v.indexOf(_ADP_PRESET_CUSTOM) === 0) v = v.slice(_ADP_PRESET_CUSTOM.length);
+            return dbSmartTelescopi.some(st => _adpSmartCamValue(st) === v);
+        }
+
+        // Imposta ottica e sensore integrato; restituisce true se qualcosa è cambiato
+        function _adpSmartApplica(st) {
+            let cambiato = false;
+            const imposta = (id, val) => {
+                let el = document.getElementById(id);
+                if (!el) return;
+                let a = parseFloat(el.value);
+                if (isNaN(a) || Math.abs(a - val) > 1e-6) { el.value = val; cambiato = true; }
+            };
+            imposta('focal-length', st.focale);
+            imposta('aperture', st.diametro);
+            imposta('sensor-width', st.sens.w);
+            imposta('sensor-height', st.sens.h);
+            imposta('pixel-size', st.sens.p);
+            let cam = document.getElementById('preset-sensor');
+            let cv = _adpSmartCamValue(st);
+            if (cam && cam.value !== cv) {
+                cam.value = cv;
+                cambiato = true;
+            }
+            _adpPresetState.cam.origin = cv;                // riferimento per "✎ Personalizzato" (A20)
+            _adpPresetRefresh('tel');
+            _adpPresetRefresh('cam');
+            return cambiato;
+        }
+
+        function _adpSmartBlocca(on) {
+            _ADP_SMART_LOCK_IDS.forEach(id => {
+                let el = document.getElementById(id);
+                if (!el) return;
+                el.readOnly = on;
+                el.style.opacity = on ? '0.65' : '';
+                el.style.cursor = on ? 'not-allowed' : '';
+                if (on) el.title = _adpSmartT('smart_locked_tip');
+                else if (el.title === _adpSmartT('smart_locked_tip')) el.removeAttribute('title');
+            });
+            let cam = document.getElementById('preset-sensor');
+            if (cam) {
+                cam.disabled = on;
+                if (on) cam.title = _adpSmartT('smart_locked_tip');
+                else if (cam.title === _adpSmartT('smart_locked_tip')) cam.removeAttribute('title');
+            }
+        }
+
+        // Riquadro informativo sotto i pulsanti del telescopio
+        function _adpSmartNotice(st) {
+            let box = document.getElementById('adp-smart-notice');
+            if (!st) { if (box) box.remove(); return; }
+            let sel = document.getElementById('preset-telescope');
+            if (!sel) return;
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'adp-smart-notice';
+                box.style.cssText = 'margin-top:6px; padding:8px 10px; background:rgba(88,166,255,0.08); border-left:3px solid #58a6ff; border-radius:4px; color:#c9d1d9; font-size:0.8em; line-height:1.45;';
+                let after = (sel.nextElementSibling && sel.nextElementSibling.tagName === 'DIV') ? sel.nextElementSibling : sel;
+                after.insertAdjacentElement('afterend', box);
+            }
+            box.textContent = '🤖 ' + _adpSmartT('smart_notice').replace('{cam}', st.sens.nome) + ' ';
+            let a = document.createElement('a');
+            a.href = '#';
+            a.style.cssText = 'color:#58a6ff; white-space:nowrap;';
+            a.textContent = 'ℹ️ ' + _adpSmartT('smart_info');
+            a.addEventListener('click', e => { e.preventDefault(); adpSmartPopup(true); });
+            box.appendChild(a);
+        }
+
+        // Popup informativo. forza = true: apre anche se è spuntato "Non mostrare più" (da "ℹ️ Info")
+        function adpSmartPopup(forza) {
+            let st = _adpSmartAttivo();
+            if (!st) return;
+            let off = localStorage.getItem('ad_smart_popup_off') === '1';
+            if (off && !forza) return;
+            let m = document.getElementById('adp-smart-modal');
+            if (!m) {
+                m = document.createElement('div');
+                m.id = 'adp-smart-modal';
+                m.className = 'modal';
+                document.body.appendChild(m);
+            }
+            let fmt = v => _adpPresetFmt(v);
+            m.innerHTML =
+                '<div class="modal-content" style="max-width:480px; border-color:#58a6ff;">' +
+                  '<span class="close-btn" data-adp-smart="chiudi">&times;</span>' +
+                  '<h3 style="color:#58a6ff; margin-bottom:12px;">🤖 ' + _adpSmartT('smart_pop_title').replace('{tel}', st.nome) + '</h3>' +
+                  '<p style="margin:0 0 10px; line-height:1.55;">' + _adpSmartT('smart_pop_p1').replace('{cam}', _adpSmartCamNome(st)).replace('{w}', fmt(st.sens.w)).replace('{h}', fmt(st.sens.h)).replace('{p}', fmt(st.sens.p)) + '</p>' +
+                  '<p style="margin:0 0 10px; line-height:1.55;">' + _adpSmartT('smart_pop_p2') + '</p>' +
+                  '<div style="padding:9px 12px; background:rgba(196,154,60,0.08); border-left:3px solid #c49a3c; border-radius:4px; font-size:0.9em; line-height:1.55;">' + _adpSmartT('smart_pop_tip') + '</div>' +
+                  '<label style="display:flex; align-items:center; gap:8px; margin-top:14px; font-size:0.88em; color:#8b98a9; width:auto; cursor:pointer;">' +
+                    '<input type="checkbox" id="adp-smart-nomore"' + (off ? ' checked' : '') + ' style="width:auto; margin:0;"> ' + _adpSmartT('smart_pop_nomore') + '</label>' +
+                  '<div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">' +
+                    '<button class="btn-smart" data-adp-smart="custom" style="flex:1; background:transparent; border:1px solid #c49a3c; color:#c49a3c;">' + _adpSmartT('smart_pop_custom') + '</button>' +
+                    '<button class="btn-smart" data-adp-smart="ok" style="flex:1; background:transparent; border:1px solid #58a6ff; color:#58a6ff;">' + _adpSmartT('smart_pop_ok') + '</button>' +
+                  '</div>' +
+                '</div>';
+            m.querySelectorAll('[data-adp-smart]').forEach(el => el.addEventListener('click', () => {
+                let azione = el.getAttribute('data-adp-smart');
+                _adpSmartChiudi();
+                if (azione === 'custom') adpSmartCreaPersonalizzato();
+            }));
+            m.onclick = e => { if (e.target === m) _adpSmartChiudi(); };     // clic sullo sfondo
+            m.style.display = 'block';
+        }
+
+        function _adpSmartChiudi() {
+            let m = document.getElementById('adp-smart-modal');
+            if (!m) return;
+            let cb = document.getElementById('adp-smart-nomore');
+            if (cb) {
+                if (cb.checked) localStorage.setItem('ad_smart_popup_off', '1');
+                else localStorage.removeItem('ad_smart_popup_off');
+            }
+            m.style.display = 'none';
+        }
+
+        // "Crea personalizzato da questo modello": sblocca i campi già compilati
+        function adpSmartCreaPersonalizzato() {
+            let sel = document.getElementById('preset-telescope');
+            if (!sel || !_adpSmartAttivo()) return;
+            _adpSmartSbloccato = sel.value;
+            _adpSmartBlocca(false);
+            _adpSmartNotice(null);
+            if (typeof mostraAvviso === 'function') mostraAvviso(_adpSmartT('smart_unlocked'), 'info');
+            let f = document.getElementById('focal-length');
+            if (f) f.focus();
+        }
+
+        // Stato di blocco e riquadro secondo il telescopio scelto (senza applicare valori né popup)
+        function _adpSmartAggiornaBlocco() {
+            let sel = document.getElementById('preset-telescope');
+            let st = _adpSmartAttivo();
+            let on = !!st && sel.value !== _adpSmartSbloccato;
+            _adpSmartBlocca(on);
+            _adpSmartNotice(on ? st : null);
+        }
+
+        // Dopo la scelta del telescopio (daAvvio = false) o all'avvio (true)
+        function _adpSmartSync(daAvvio) {
+            let st = _adpSmartAttivo();
+            let cam = document.getElementById('preset-sensor');
+            if (!st) {
+                _adpSmartBlocca(false);
+                _adpSmartNotice(null);
+                // Lasciato uno smart telescope: il sensore integrato non vale per altri telescopi
+                if (!daAvvio && cam && _adpSmartCamIntegrato(cam.value)) {
+                    _adpPresetState.cam.origin = '';
+                    cam.value = '';
+                    _adpPresetRefresh('cam');
+                    salvaImpostazioniStrumento();
+                }
+                return;
+            }
+            let cambiato = _adpSmartApplica(st);
+            _adpSmartBlocca(true);
+            _adpSmartNotice(st);
+            if (cambiato) {
+                if (typeof aggiornaFOV === 'function') aggiornaFOV();
+                if (typeof calcolaTempi === 'function') calcolaTempi();
+                if (typeof aggiornaAI === 'function') aggiornaAI();
+                _adpTipoDaSensore();                         // sensore a colori nella Sequenza (non in Base)
+            }
+            salvaImpostazioniStrumento();
+            if (!daAvvio || cambiato) adpSmartPopup(false);
+        }
+
+        // Chiamata a fine inizializzaPersistenzaStrumento (dopo A20)
+        let _adpSmartPronto = false;
+        function _adpSmartInit() {
+            let sel = document.getElementById('preset-telescope');
+            if (!sel) return;
+            if (!_adpSmartPronto) {
+                _adpSmartPronto = true;
+                // Registrato dopo l'onchange del menu (applicaPresetTelescopio) e dopo A20
+                sel.addEventListener('change', () => { _adpSmartSbloccato = ''; _adpSmartSync(false); });
+                // Menu ricostruito (salvataggio/eliminazione di un modello): aggiorna solo il blocco
+                if (window.MutationObserver) new MutationObserver(() => _adpSmartAggiornaBlocco()).observe(sel, { childList: true });
+            }
+            _adpSmartSync(true);
         }
