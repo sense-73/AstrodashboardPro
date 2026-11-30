@@ -166,7 +166,10 @@ function _stDecoraGriglia() {
         box = document.createElement('div');
         box.id = 'adp-st-box';
         box.style.cssText = 'margin:0 0 10px; padding:9px 12px; background:rgba(88,166,255,0.08); border-left:3px solid #58a6ff; border-radius:4px; color:#c9d1d9; font-size:0.85em; line-height:1.6;';
-        cont.parentNode.insertBefore(box, cont);
+        // Sopra l'intestazione delle colonne: su smartphone in verticale style.css nasconde
+        // il div subito prima di #frames-container (div:has(+ #frames-container)), che deve restare l'intestazione
+        const prima = cont.previousElementSibling;
+        cont.parentNode.insertBefore(box, (prima && prima.tagName === 'DIV') ? prima : cont);
     }
     const chip = (on, txt, az) => `<button type="button" data-st="${az}" style="background:transparent; border:1px solid ${on ? '#58a6ff' : '#444'}; color:${on ? '#58a6ff' : '#8b98a9'}; border-radius:14px; padding:2px 12px; margin:0 4px 0 0; cursor:pointer; font-size:0.95em; width:auto;">${txt}</button>`;
     let h = '🤖 ' + _stT('st_seq_notice').replace('{tel}', '<b style="color:#fff;">' + st.nome + '</b>');
