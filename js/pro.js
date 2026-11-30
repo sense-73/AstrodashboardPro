@@ -759,6 +759,7 @@
 
             // Raccoglie solo le righe con pose > 0
             let esposizioni = [];
+            let _nomiStdPro = []; // filtri esportati senza nome assegnato (avviso finale)
             frameList.forEach(f => {
                 if (f.id.includes('dark') || f.id.includes('bias')) return;
                 let countEl = document.getElementById(`pro-${f.id}-count`);
@@ -780,16 +781,10 @@
                 let _mainDith = dithChk ? dithChk.checked : false;
                 let _mainDFreq = parseInt(dithFrq ? dithFrq.value : 4) || 4;
                 // Nome filtro OSC dual/quad per NINA
-                let oscFilterNamePro = null;
-                if (!isMono) {
-                    let filterOscType = (document.getElementById('filter-osc-type')||{value:'none'}).value;
-                    if (filterOscType !== 'none') {
-                        let nameEl = document.getElementById('pro-nina-osc-filter-name') || document.getElementById('nina-osc-filter-name');
-                        oscFilterNamePro = (nameEl && nameEl.value.trim()) ? nameEl.value.trim()
-                            : (filterOscType === 'dual' ? 'Dual-band' : 'Quad-band');
-                    }
-                }
-                let _mainFilter = isMono ? (localStorage.getItem('nina_filter_' + f.id) || f.name) : oscFilterNamePro;
+                // Regola unica dei nomi filtro (adpNomeFiltro / adpNomeFiltroOsc, smart.js)
+                let _nfPro = isMono ? adpNomeFiltro(f.id, 'pro-') : adpNomeFiltroOsc('pro-');
+                if (_nfPro && _nfPro.standard) _nomiStdPro.push(_nfPro.nome);
+                let _mainFilter = _nfPro ? _nfPro.nome : null;
                 esposizioni.push({
                     count:     count,
                     exp:       _mainExp,
@@ -820,7 +815,8 @@
                             bin:       _hdrBin,
                             dither:    _hdrDith,
                             ditherFreq: _hdrDFreq,
-                            filterName: _mainFilter ? _mainFilter + ' HDR' : null,
+                            filterName: _mainFilter,                              // A28: cambio filtro = filtro reale della ruota
+                            blockName:  _mainFilter ? _mainFilter + ' HDR' : null, // "HDR" solo nel nome del blocco
                             frameId:   f.id + '-hdr'
                         });
                     }
@@ -1047,7 +1043,7 @@
                     "$id": blockId,
                     "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer",
                     "Strategy": seqStrat(),
-                    "Name": expo.filterName || "Light",
+                    "Name": expo.blockName || expo.filterName || "Light",
                     "Conditions": condCol([{
                         "$id": nid(),
                         "$type": "NINA.Sequencer.Conditions.LoopCondition, NINA.Sequencer",
@@ -1213,6 +1209,7 @@
             document.body.appendChild(a); a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
+            adpAvvisoNomiStandard(_nomiStdPro, 'export');
         }
 
         /* --- FINE LOGICA PLANCIA PRO --- */

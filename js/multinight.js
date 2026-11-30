@@ -447,6 +447,13 @@ function aggiungiNotte() {
 
             let possibili = isMono ? ['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii'] : ['c-light'];
             let esposizioni = [];
+            let _nomiStdMn = []; // filtri esportati senza nome assegnato (avviso finale)
+            // Regola unica dei nomi filtro (adpNomeFiltro / adpNomeFiltroOsc, smart.js); null = nessun cambio filtro
+            let _mnNome = pid => {
+                let r = isMono ? adpNomeFiltro(pid, isPro ? 'pro-' : '') : adpNomeFiltroOsc(isPro ? 'pro-' : '');
+                if (r && r.standard) _nomiStdMn.push(r.nome);
+                return r ? r.nome : null;
+            };
 
             possibili.forEach(pid => {
                 let chk = document.getElementById(`chk-mn-${notteId}-${pid}`);
@@ -457,23 +464,8 @@ function aggiungiNotte() {
                 let exp   = parseInt(document.getElementById(`exp-mn-${notteId}-${pid}`).value) || 0;
                 if (count <= 0 || exp <= 0) return;
 
-                // Nome filtro NINA: PRO usa pro-nina-name, SMART usa nina-name
-                let ninaName = null;
-                if (isMono) {
-                    let nameEl = isPro
-                        ? document.getElementById(`pro-nina-name-${pid}`)
-                        : document.getElementById(`nina-name-${pid}`);
-                    ninaName = nameEl ? nameEl.value.trim() : pid;
-                    if (!ninaName) ninaName = pid; // fallback
-                } else {
-                    // OSC con filtro dual/quad: usa il nome filtro OSC
-                    let filterOscType = (document.getElementById('filter-osc-type')||{value:'none'}).value;
-                    if (filterOscType !== 'none') {
-                        let nameEl = document.getElementById('pro-nina-osc-filter-name') || document.getElementById('nina-osc-filter-name');
-                        ninaName = (nameEl && nameEl.value.trim()) ? nameEl.value.trim()
-                            : (filterOscType === 'dual' ? 'Dual-band' : 'Quad-band');
-                    }
-                }
+                // Nome filtro NINA: nome assegnato o nome standard (mono); filtro dual/quad (OSC)
+                let ninaName = _mnNome(pid);
 
                 // Gain/Offset: PRO legge dalla griglia PRO, SMART usa default -1
                 let gain = -1, offset = -1, bin = 1;
@@ -510,14 +502,9 @@ function aggiungiNotte() {
                 let countH = parseInt(document.getElementById(`count-mn-${notteId}-${pid}-hdr`).value) || 0;
                 let expH   = parseInt(document.getElementById(`exp-mn-${notteId}-${pid}-hdr`).value) || 0;
                 if (countH <= 0 || expH <= 0) return;
-                let ninaNameHdr = null;
-                if (isMono) {
-                    let nameEl = isPro
-                        ? document.getElementById(`pro-nina-name-${pid}`)
-                        : document.getElementById(`nina-name-${pid}`);
-                    let baseName = nameEl ? nameEl.value.trim() : pid;
-                    ninaNameHdr = (baseName || pid) + ' HDR';
-                }
+                // A28: cambio filtro = stesso filtro della riga normale; "HDR" solo nel nome del blocco
+                let ninaNameHdr = _mnNome(pid);
+                let blockNameHdr = ninaNameHdr ? ninaNameHdr + ' HDR' : null;
                 let gainH = -1, offsetH = -1, binH = 1;
                 if (isPro) {
                     let gEl = document.getElementById(`pro-${pid}-hdr-gain`);
@@ -533,7 +520,7 @@ function aggiungiNotte() {
                 let dFrqHEl = isPro ? document.getElementById(`pro-${pid}-hdr-dfreq`) : document.getElementById(`${pid}-hdr-dfreq`);
                 let doDitherH = dChkH ? dChkH.checked : false;
                 let dFreqH = parseInt((dFrqHEl||{}).value)||4;
-                esposizioni.push({ count: countH, exp: expH, filter: ninaNameHdr, type: "LIGHT", gain: gainH, offset: offsetH, bin: binH, doDither: doDitherH, dFreq: dFreqH });
+                esposizioni.push({ count: countH, exp: expH, filter: ninaNameHdr, blockName: blockNameHdr, type: "LIGHT", gain: gainH, offset: offsetH, bin: binH, doDither: doDitherH, dFreq: dFreqH });
             });
 
             let errFilter = lang === 'it' ? "Devi selezionare almeno un filtro per questa sessione!" : lang === 'en' ? "You must select at least one filter for this session!" : lang === 'es' ? "¡Debes seleccionar al menos un filtro para esta sesión!" : "您必须为本次拍摄选择至少一个滤镜！";
@@ -599,7 +586,7 @@ function aggiungiNotte() {
                 if (expo.doDither && expo.dFreq > 0) {
                     let trigRunnerId = nextId(); blockTriggers.push({ "$id": nextId(), "$type": "NINA.Sequencer.Trigger.Guider.DitherAfterExposures, NINA.Sequencer", "AfterExposures": expo.dFreq, "Parent": {"$ref": blockId}, "TriggerRunner": { "$id": trigRunnerId, "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer", "Strategy": { "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer" }, "Conditions": makeObs("NINA.Sequencer.Conditions.ISequenceCondition", []), "IsExpanded": true, "Items": makeObs("NINA.Sequencer.SequenceItem.ISequenceItem", [{ "$id": nextId(), "$type": "NINA.Sequencer.SequenceItem.Guider.Dither, NINA.Sequencer", "Parent": {"$ref": trigRunnerId}, "ErrorBehavior": 0, "Attempts": 1 }]), "Triggers": makeObs("NINA.Sequencer.Trigger.ISequenceTrigger", []), "Parent": null, "ErrorBehavior": 0, "Attempts": 1 } });
                 }
-                imagingItemsList.push({ "$id": blockId, "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer", "Strategy": { "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer" }, "Name": expo.filter || "Light", "Conditions": makeObs("NINA.Sequencer.Conditions.ISequenceCondition", [{ "$id": nextId(), "$type": "NINA.Sequencer.Conditions.LoopCondition, NINA.Sequencer", "CompletedIterations": 0, "Iterations": expo.count, "Parent": {"$ref": blockId} }]), "IsExpanded": true, "Items": makeObs("NINA.Sequencer.SequenceItem.ISequenceItem", blockItems), "Triggers": makeObs("NINA.Sequencer.Trigger.ISequenceTrigger", blockTriggers), "Parent": null, "ErrorBehavior": 0, "Attempts": 1 });
+                imagingItemsList.push({ "$id": blockId, "$type": "NINA.Sequencer.Container.SequentialContainer, NINA.Sequencer", "Strategy": { "$type": "NINA.Sequencer.Container.ExecutionStrategy.SequentialStrategy, NINA.Sequencer" }, "Name": expo.blockName || expo.filter || "Light", "Conditions": makeObs("NINA.Sequencer.Conditions.ISequenceCondition", [{ "$id": nextId(), "$type": "NINA.Sequencer.Conditions.LoopCondition, NINA.Sequencer", "CompletedIterations": 0, "Iterations": expo.count, "Parent": {"$ref": blockId} }]), "IsExpanded": true, "Items": makeObs("NINA.Sequencer.SequenceItem.ISequenceItem", blockItems), "Triggers": makeObs("NINA.Sequencer.Trigger.ISequenceTrigger", blockTriggers), "Parent": null, "ErrorBehavior": 0, "Attempts": 1 });
             });
 
             // Triggers imaging container: solo Meridian Flip
@@ -625,6 +612,7 @@ function aggiungiNotte() {
 
             let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(ninaJSON, null, 2));
             let dlAnchorElem = document.createElement('a'); dlAnchorElem.setAttribute("href", dataStr); dlAnchorElem.setAttribute("download", `MultiNight_${targetSelezionato.name.replace(/\s+/g, '_')}_Sess${notteId}.json`); document.body.appendChild(dlAnchorElem); dlAnchorElem.click(); dlAnchorElem.remove();
+            adpAvvisoNomiStandard(_nomiStdMn, 'export');
         }
         function apriReport() {
             if (!targetSelezionato) { alert(t("alert_planetarium")); return; }
@@ -661,7 +649,7 @@ function aggiungiNotte() {
                 let exp = parseInt(document.getElementById(`${f.id}-exp`).value) || 0;
                 if(count > 0 && exp > 0) {
                     hasPoses = true;
-                    let filterName = (isM && (!f.id.includes('dark') && !f.id.includes('bias'))) ? document.getElementById(`nina-name-${f.id}`).value : f.name;
+                    let filterName = (isM && (!f.id.includes('dark') && !f.id.includes('bias'))) ? adpNomeFiltro(f.id, '').nome : f.name; // regola unica dei nomi (smart.js)
                     planHtml += `<div class="report-line"><span>${filterName}</span><b>${count}x ${exp}s</b></div>`;
                     rawText += `${filterName}: ${count}x ${exp}s\n`;
                 }

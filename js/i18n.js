@@ -3709,3 +3709,16 @@ i18n.it.filter_ir_q_no = "✅ La tua camera non vede l'infrarosso";
 i18n.en.filter_ir_q_no = "✅ Your camera does not see infrared";
 i18n.es.filter_ir_q_no = "✅ Tu cámara no ve el infrarrojo";
 i18n.zh.filter_ir_q_no = "✅ 你的相机不感应红外";
+// ── Nomi filtro non assegnati (30/11/2026): avvisi export/report e nota nel report ──
+i18n.it.nina_std_names_exp = "Filtri senza nome ({f}): esportati con i nomi standard, verificali in N.I.N.A.";
+i18n.en.nina_std_names_exp = "Unnamed filters ({f}): exported with standard names, check them in N.I.N.A.";
+i18n.es.nina_std_names_exp = "Filtros sin nombre ({f}): exportados con nombres estándar, verifícalos en N.I.N.A.";
+i18n.zh.nina_std_names_exp = "未命名的滤镜（{f}）：已使用标准名称导出，请在 N.I.N.A. 中核对。";
+i18n.it.nina_std_names_rpt = "Filtri senza nome ({f}): usati i nomi standard.";
+i18n.en.nina_std_names_rpt = "Unnamed filters ({f}): standard names used.";
+i18n.es.nina_std_names_rpt = "Filtros sin nombre ({f}): se usan los nombres estándar.";
+i18n.zh.nina_std_names_rpt = "未命名的滤镜（{f}）：已使用标准名称。";
+i18n.it.rpt_std_names_note = "Nomi filtro non assegnati: {f}. Nel report e nel file N.I.N.A. sono usati i nomi standard.";
+i18n.en.rpt_std_names_note = "Filter names not assigned: {f}. Standard names are used in the report and in the N.I.N.A. file.";
+i18n.es.rpt_std_names_note = "Nombres de filtro no asignados: {f}. En el informe y en el archivo N.I.N.A. se usan los nombres estándar.";
+i18n.zh.rpt_std_names_note = "未指定滤镜名称：{f}。报告和 N.I.N.A. 文件中使用标准名称。";

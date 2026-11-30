@@ -1052,7 +1052,7 @@ function toggleLock(id) {
                                    : lang==='en' ? `<div style="margin-top:8px; padding:8px 12px; background:rgba(255,80,80,0.08); border-left:3px solid #ff4444; border-radius:4px; font-size:0.88em; color:#ffaaaa;">⏱ Useful time ${_nightLbl} (> 30° altitude) is <b>${aS.toFixed(1)} h</b>, insufficient to complete the estimated <b>${totId.toFixed(1)} h</b> integration.</div>`
                                    : lang==='es' ? `<div style="margin-top:8px; padding:8px 12px; background:rgba(255,80,80,0.08); border-left:3px solid #ff4444; border-radius:4px; font-size:0.88em; color:#ffaaaa;">⏱ El tiempo útil ${_nightLbl} (> 30° sobre el horizonte) es de <b>${aS.toFixed(1)} h</b>, insuficiente para completar la integración estimada de <b>${totId.toFixed(1)} h</b>.</div>`
                                    :               `<div style="margin-top:8px; padding:8px 12px; background:rgba(255,80,80,0.08); border-left:3px solid #ff4444; border-radius:4px; font-size:0.88em; color:#ffaaaa;">⏱ ${_nightLbl}可用时间（> 30°）仅 <b>${aS.toFixed(1)} 小时</b>，不足以完成估计的 <b>${totId.toFixed(1)} 小时</b>积分。</div>`;
-                    html += _timeMsg;
+                    html += _timeMsg.replace('<div ', '<div data-rpt-skip="1" '); // escluso dal report HTML (30/11/2026)
                     html += `<button class="btn-a-secondary btn-a-red" style="width:100%; padding:11px; font-size:1em; margin-top:10px;" onclick="apriMultiNight('smart')"><svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;flex-shrink:0;"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M11 21h-5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v3.5" /><path d="M16 3v4" /><path d="M8 3v4" /><path d="M4 11h11" /><path d="M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138" /></svg> ${t("ai_plan_btn")}</button>`;
                 }
             } else {
@@ -1735,9 +1735,11 @@ function toggleLock(id) {
             if (!isM) { c.innerHTML = `<span style="color:#aaa; font-size:0.9em;">${t('nina_osc_camera')}</span>`; return; }
             framesMono.forEach(f => {
                 if (!f.id.includes('dark') && !f.id.includes('bias')) {
-                    let savedName = localStorage.getItem('nina_filter_' + f.id) || f.name;
+                    // Campo vuoto + suggerimento grigio (nome standard) se il nome non è assegnato
+                    let _nf = adpNomeFiltro(f.id, null);
+                    let savedName = _nf.standard ? '' : _nf.nome;
                     let d = document.createElement('div'); d.style = "display: flex; align-items: center; justify-content: space-between; font-size: 0.85em; background: #1a1a1a; padding: 5px 10px; border-radius: 4px; border: 1px solid #444;";
-                    d.innerHTML = `<label style="color:#aaa; width:auto; margin:0; font-weight:bold;">${f.name}</label><input type="text" id="nina-name-${f.id}" value="${savedName}" onchange="salvaFiltroNina('${f.id}')" style="width: 80px!important; padding: 4px!important; font-size: 0.9em; background: #222; border-color: #555;">`;
+                    d.innerHTML = `<label style="color:#aaa; width:auto; margin:0; font-weight:bold;">${f.name}</label><input type="text" id="nina-name-${f.id}" value="${savedName}" placeholder="${_ADP_NOME_STD[f.id] || ''}" onchange="salvaFiltroNina('${f.id}')" style="width: 80px!important; padding: 4px!important; font-size: 0.9em; background: #222; border-color: #555;">`;
                     c.appendChild(d);
                 }
             });
@@ -1746,7 +1748,7 @@ function toggleLock(id) {
             let nuovoNome = document.getElementById(`nina-name-${id}`).value.trim();
             localStorage.setItem('nina_filter_' + id, nuovoNome);
             let lbl = document.getElementById(id + '-label');
-            if (lbl) lbl.innerText = nuovoNome;
+            if (lbl) { let _f = framesMono.find(x => x.id === id); lbl.innerText = nuovoNome || (_f ? _f.name : id); }
             let proInput = document.getElementById(`pro-nina-name-${id}`);
             if (proInput) proInput.value = nuovoNome;
         }
@@ -1766,10 +1768,12 @@ function toggleLock(id) {
             
             framesMono.forEach(f => {
                 if (!f.id.includes('dark') && !f.id.includes('bias')) {
-                    let savedName = localStorage.getItem('nina_filter_' + f.id) || f.name;
+                    // Campo vuoto + suggerimento grigio (nome standard) se il nome non è assegnato
+                    let _nf = adpNomeFiltro(f.id, null);
+                    let savedName = _nf.standard ? '' : _nf.nome;
                     let d = document.createElement('div'); 
                     d.style = "display: flex; align-items: center; justify-content: space-between; font-size: 0.85em; background: #1a1a1a; padding: 5px 10px; border-radius: 4px; border: 1px solid #444;";
-                    d.innerHTML = `<label style="color:#aaa; width:auto; margin:0; font-weight:bold;">${f.name}</label><input type="text" id="pro-nina-name-${f.id}" value="${savedName}" onchange="salvaFiltroNinaPro('${f.id}')" style="width: 80px!important; padding: 4px!important; font-size: 0.9em; background: #222; border-color: #555; color: #fff;">`;
+                    d.innerHTML = `<label style="color:#aaa; width:auto; margin:0; font-weight:bold;">${f.name}</label><input type="text" id="pro-nina-name-${f.id}" value="${savedName}" placeholder="${_ADP_NOME_STD[f.id] || ''}" onchange="salvaFiltroNinaPro('${f.id}')" style="width: 80px!important; padding: 4px!important; font-size: 0.9em; background: #222; border-color: #555; color: #fff;">`;
                     c.appendChild(d);
                 }
             });
@@ -1781,6 +1785,50 @@ function toggleLock(id) {
             let smartInput = document.getElementById(`nina-name-${id}`);
             if (smartInput) smartInput.value = nuovoNome;
             disegnaGrigliaPro();
+        }
+
+        // ── NOMI FILTRO: regola unica per report, export N.I.N.A. Smart/PRO e multinotte (30/11/2026) ──
+        // Nome assegnato dall'utente se presente; altrimenti nome standard + avviso.
+        // Un valore uguale al nome interno (es. "Lum (L)", vecchio precompilato) conta come non assegnato.
+        const _ADP_NOME_STD = { 'm-l':'L', 'm-r':'R', 'm-g':'G', 'm-b':'B', 'm-ha':'Ha', 'm-oiii':'OIII', 'm-sii':'SII' };
+
+        // Filtro mono. pre: '' = campi Smart, 'pro-' = campi PRO, null = solo valore salvato.
+        // Restituisce { nome, standard } (standard = true se il nome non è stato assegnato).
+        function adpNomeFiltro(id, pre) {
+            let f = (typeof framesMono !== 'undefined') ? framesMono.find(x => x.id === id) : null;
+            let el = (pre === null) ? null
+                   : (document.getElementById((pre || '') + 'nina-name-' + id) || document.getElementById('nina-name-' + id));
+            let v = el ? el.value : localStorage.getItem('nina_filter_' + id);
+            v = (v || '').trim();
+            if (v && !(f && v === f.name)) return { nome: v, standard: false };
+            return { nome: _ADP_NOME_STD[id] || (f ? f.name : id), standard: true };
+        }
+
+        // Filtro OSC dual/quad-band. Restituisce null se non c'è filtro, altrimenti { nome, standard }.
+        function adpNomeFiltroOsc(pre) {
+            let tipo = (document.getElementById('filter-osc-type') || { value: 'none' }).value;
+            if (!tipo || tipo === 'none') return null;
+            // Fonte unica: il valore salvato, scritto da tutti e tre i campi (Smart, PRO, finestra del filtro)
+            // a ogni modifica; i campi Smart e PRO a schermo non sono sempre allineati tra loro.
+            // Solo se non è mai stato salvato nulla si legge il campo della modalità in uso.
+            let ls = localStorage.getItem('nina_osc_filter_name');
+            let el = document.getElementById((pre || '') + 'nina-osc-filter-name') || document.getElementById('nina-osc-filter-name');
+            let v = ((ls !== null) ? ls : (el ? el.value : '')).trim();
+            if (v) return { nome: v, standard: false };
+            return { nome: tipo === 'dual' ? 'Dual-band' : 'Quad-band', standard: true };
+        }
+
+        // Avviso arancione con l'elenco dei filtri senza nome. tipo: 'export' oppure 'report'.
+        function adpAvvisoNomiStandard(nomi, tipo) {
+            if (!nomi || !nomi.length) return;
+            let elenco = [...new Set(nomi)].join(', ');
+            let k = (tipo === 'report') ? 'nina_std_names_rpt' : 'nina_std_names_exp';
+            let riserva = (tipo === 'report')
+                ? 'Filtri senza nome ({f}): usati i nomi standard.'
+                : 'Filtri senza nome ({f}): esportati con i nomi standard, verificali in N.I.N.A.';
+            let txt = (typeof t === 'function') ? t(k) : k;
+            if (!txt || txt === k) txt = riserva;
+            mostraAvviso('⚠️ ' + txt.replace('{f}', elenco), 'warn');
         }
 
 

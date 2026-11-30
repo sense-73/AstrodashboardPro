@@ -59,7 +59,7 @@
                 .forEach(function(h){ html += '<th>'+_esc(h)+'</th>'; });
             html += '</tr></thead><tbody>';
             rows.forEach(function(r){
-                var fc = filterClasses[r[0]] || '';
+                var fc = r.fc || filterClasses[r[0]] || ''; // r.fc: colore dal filtro, anche con nome personalizzato
                 html += '<tr>';
                 html += '<td class="'+fc+'">'+_esc(r[0])+'</td>';
                 for(var i=1;i<r.length;i++) html += '<td>'+_esc(r[i])+'</td>';
@@ -89,11 +89,50 @@
                 + '</div>';
         }
 
+        // ── Nomi filtro (30/11/2026): regola unica di smart.js (adpNomeFiltro / adpNomeFiltroOsc) ──
+        // Restituisce { nome, standard, fc } — fc = classe colore del filtro (fl-L, fl-Ha, …)
+        function _rptNomeFiltro(pid, pre) {
+            var std = pid.replace('m-','').replace('c-','').toUpperCase();
+            if (std==='HA') std='Ha'; if (std==='LIGHT') std='Light';
+            var r = (pid==='c-light') ? adpNomeFiltroOsc(pre) : adpNomeFiltro(pid, pre);
+            if (!r) return {nome:std, standard:false, fc:'fl-'+std}; // OSC senza filtro dual/quad: "Light"
+            return {nome:r.nome, standard:r.standard, fc:'fl-'+std};
+        }
+        // Nota sotto la tabella con i filtri senza nome assegnato
+        function _rptNotaNomiStd(nomi) {
+            if (!nomi || !nomi.length) return '';
+            var elenco = nomi.filter(function(n,i){ return nomi.indexOf(n)===i; }).join(', ');
+            var txt = _t('rpt_std_names_note');
+            if (!txt || txt==='rpt_std_names_note') txt = 'Nomi filtro non assegnati: {f}. Nel report e nel file N.I.N.A. sono usati i nomi standard.';
+            return '<div style="margin-top:6px;font-size:0.82em;color:#c49a3c;border:1px solid #c49a3c;border-radius:5px;padding:6px 9px;">'
+                + '⚠️ ' + _esc(txt.replace('{f}', elenco))
+                + '</div>';
+        }
+
+        // ── Analisi Strategica dell'app nel report (30/11/2026) ──
+        // Copia il pannello "Analisi Strategica" così come è a schermo, senza titolo, pulsanti, icone,
+        // link (diventano testo), parti nascoste e avviso "tempo insufficiente" (data-rpt-skip, smart.js).
+        function _rptAnalisiApp() {
+            var p = document.getElementById('ai-advisor-panel');
+            if (!p || p.style.display === 'none' || !p.innerHTML.trim()) return '';
+            var c = p.cloneNode(true);
+            c.querySelectorAll('h4, button, svg, script, .info-icon, .adp-icon, [data-rpt-skip]').forEach(function(e){ e.remove(); });
+            c.querySelectorAll('*').forEach(function(e){ if (e.style && e.style.display === 'none') e.remove(); });
+            c.querySelectorAll('a').forEach(function(a){ a.replaceWith(document.createTextNode(a.textContent)); });
+            c.querySelectorAll('*').forEach(function(e){
+                Array.prototype.slice.call(e.attributes).forEach(function(at){
+                    if (/^on/i.test(at.name) || at.name === 'class' || at.name === 'id') e.removeAttribute(at.name);
+                });
+            });
+            if (!c.textContent.trim()) return '';
+            return '<div style="margin-bottom:12px;">' + c.innerHTML + '</div>';
+        }
+
         // ── Legge filtri dal DOM ──────────────────────────────────────
         function _leggiFiltrirRows(isPro, isM) {
             window._hdrNotePresent = false; // reset prima di leggere
             var possibili = isM ? ['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii'] : ['c-light'];
-            var rows=[], totalSecs=0, totalFrames=0;
+            var rows=[], totalSecs=0, totalFrames=0, nomiStd=[];
             possibili.forEach(function(pid){
                 var countEl, expEl, gainVal, offsetVal, binVal;
                 if (isPro) {
@@ -114,11 +153,14 @@
                 if (!countEl||!expEl) return;
                 var count = parseInt(countEl.value)||0, exp = parseInt(expEl.value)||0;
                 if (count<=0) return;
-                var name = pid.replace('m-','').replace('c-','').toUpperCase();
-                if (name==='HA') name='Ha'; if (name==='LIGHT') name='Light';
+                var _nf = _rptNomeFiltro(pid, isPro ? 'pro-' : '');
+                var name = _nf.nome;
+                if (_nf.standard) nomiStd.push(name);
                 var tot = count*exp;
                 totalSecs += tot; totalFrames += count;
-                rows.push([name, count, exp+'s', gainVal||'--', offsetVal||'--', (binVal||'1')+'×'+(binVal||'1'), _fmtSecs(tot)]);
+                var _row = [name, count, exp+'s', gainVal||'--', offsetVal||'--', (binVal||'1')+'×'+(binVal||'1'), _fmtSecs(tot)];
+                _row.fc = _nf.fc;
+                rows.push(_row);
                 // ── Riga HDR companion ────────────────────────────────
                 var hdrRowId = isPro ? ('pro-'+pid+'-hdr-row') : (pid+'-hdr-row');
                 var hdrRowEl = document.getElementById(hdrRowId);
@@ -165,7 +207,7 @@
                 rows.push([name, count, expStr, gainVal||'--', '—', (binVal||'1')+'×'+(binVal||'1'), totStr]);
             });
 
-            return {rows:rows, totalSecs:totalSecs, totalFrames:totalFrames};
+            return {rows:rows, totalSecs:totalSecs, totalFrames:totalFrames, nomiStd:nomiStd};
         }
 
         // ════════════════════════════════════════════════════════════
@@ -312,13 +354,14 @@
                 {label:_t('rpt_label_duration'), value:durStr},
             ], 3);
             var _ftableHtml = _filterTable(fd.rows);
-            html += _ftableHtml + _hdrFootnote();
+            html += _ftableHtml + _hdrFootnote() + _rptNotaNomiStd(fd.nomiStd);
             html += _totRow(fd.totalFrames, fd.totalSecs);
             html += '</div>';
 
             // SEZ 5 — ANALISI STRATEGICA
             html += '<div class="section">';
             html += _secTitle(_t('rpt_sec_analysis'));
+            html += _rptAnalisiApp();
             html += _grid([
                 {label:_t('rpt_label_samp_native')+' (BIN '+binSel+')', value: (sampBin.toFixed(2)+' arcsec/px')},
                 {label:_t('rpt_label_int_net'),  value: (_fmtSecs(fd.totalSecs)+' ('+totalH+'h)')},
@@ -339,6 +382,7 @@
 
             var fname = (targetSelezionato.name||'target').replace(/[^a-zA-Z0-9_\-]/g,'_');
             _downloadHTML(html, 'AstroDashboard_'+fname+'_report.html');
+            adpAvvisoNomiStandard(fd.nomiStd, 'report');
         }
 
         // ════════════════════════════════════════════════════════════
@@ -354,7 +398,7 @@
             var binN2   = binEl2 ? parseInt(binEl2.dataset.bin)||1 : 1;
 
             // Raccoglie dati notti
-            var nightsData = [];
+            var nightsData = [], nomiStdMN = [];
             for (var n=1; n<=contatoreNotti; n++) {
                 var oreEl = document.getElementById('ore-mn-'+n);
                 if (!oreEl) continue;
@@ -365,9 +409,9 @@
                     var count = parseInt(document.getElementById('count-mn-'+n+'-'+pid).value)||0;
                     var exp   = parseInt(document.getElementById('exp-mn-'+n+'-'+pid).value)||0;
                     if (count<=0) return;
-                    var name = pid.replace('m-','').replace('c-','').toUpperCase();
-                    if (name==='HA') name='Ha'; if (name==='LIGHT') name='Light';
-                    filtri.push({name:name, count:count, exp:exp, tot:count*exp});
+                    var _nf = _rptNomeFiltro(pid, '');
+                    if (_nf.standard) nomiStdMN.push(_nf.nome);
+                    filtri.push({name:_nf.nome, fc:_nf.fc, count:count, exp:exp, tot:count*exp});
                 });
                 nightsData.push({id:n, start:_val('start-mn-'+n), end:_val('end-mn-'+n), ore:oreEl.value, filtri:filtri});
             }
@@ -396,7 +440,7 @@
             nightsData.forEach(function(nd){
                 nd.filtri.forEach(function(f){
                     totSecsAll+=f.tot; totFramesAll+=f.count;
-                    if (!filterTotals[f.name]) filterTotals[f.name]={count:0,secs:0,exp:f.exp};
+                    if (!filterTotals[f.name]) filterTotals[f.name]={count:0,secs:0,exp:f.exp,fc:f.fc};
                     filterTotals[f.name].count+=f.count;
                     filterTotals[f.name].secs+=f.tot;
                 });
@@ -486,9 +530,11 @@
             // Tabella riepilogativa per filtro
             var sumRows = Object.keys(filterTotals).map(function(name){
                 var v=filterTotals[name];
-                return [name, v.count, v.exp+'s', '--', '--', binSel2, _fmtSecs(v.secs)];
+                var _r = [name, v.count, v.exp+'s', '--', '--', binSel2, _fmtSecs(v.secs)];
+                _r.fc = v.fc;
+                return _r;
             });
-            html += _filterTable(sumRows);
+            html += _filterTable(sumRows) + _rptNotaNomiStd(nomiStdMN);
             html += '</div>';
 
             // SEZ 4 — DETTAGLIO NOTTI
@@ -501,7 +547,9 @@
                 } catch(e){}
                 var totNotte = notte.filtri.reduce(function(s,f){return s+f.tot;},0);
                 var nightRows = notte.filtri.map(function(f){
-                    return [f.name, f.count, f.exp+'s', '--', '--', binSel2, _fmtSecs(f.tot)];
+                    var _r = [f.name, f.count, f.exp+'s', '--', '--', binSel2, _fmtSecs(f.tot)];
+                    _r.fc = f.fc;
+                    return _r;
                 });
                 html += '<div class="section">';
                 html += '<div class="night-hdr">'
@@ -515,6 +563,7 @@
             // SEZ 5 — ANALISI STRATEGICA
             html += '<div class="section">';
             html += _secTitle(_t('rpt_sec_analysis'));
+            html += _rptAnalisiApp();
             html += _grid([
                 {label:_t('rpt_label_samp')+' (BIN '+binSel2+')', value:sampBin2.toFixed(2)+' arcsec/px'},
                 {label:_t('rpt_label_int_total'),  value:_fmtSecs(totSecsAll)+' ('+totalH2+'h)'},
@@ -533,6 +582,7 @@
 
             var fname2 = (targetSelezionato.name||'target').replace(/[^a-zA-Z0-9_\-]/g,'_');
             _downloadHTML(html, 'AstroDashboard_'+fname2+'_multinotte.html');
+            adpAvvisoNomiStandard(nomiStdMN, 'report');
         }        // ── CSS del report ────────────────────────────────────────
         function _css() {
             return `

@@ -204,13 +204,10 @@
 
             // ── Raccolta esposizioni ──────────────────────────────────
             // Tipo filtro OSC (dual/quad-band) — letto dall'elemento UI
-            let filterOscType = (document.getElementById('filter-osc-type') || {value:'none'}).value;
-            // Nome filtro OSC per NINA (dual/quad-band)
-            let oscFilterName = null;
-            if (!isMono && filterOscType !== 'none') {
-                let nameEl = document.getElementById('nina-osc-filter-name');
-                oscFilterName = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : (filterOscType === 'dual' ? 'Dual-band' : 'Quad-band');
-            }
+            // Nome filtro OSC per NINA (dual/quad-band): regola unica adpNomeFiltroOsc (smart.js)
+            let _oscNome = !isMono ? adpNomeFiltroOsc('') : null;
+            let oscFilterName = _oscNome ? _oscNome.nome : null;
+            let _nomiStd = []; // filtri esportati senza nome assegnato (avviso finale)
 
             let esposizioni = [];
             frameList.forEach(f => {
@@ -231,7 +228,11 @@
                 if (typeof modaLite !== 'undefined' && modaLite) doDither = false; // Lite: no dither
                 let ditherFreq= parseInt(dithFrq ? dithFrq.value : 4) || 4;
                 // OSC con filtro dual/quad: usa il nome del filtro OSC per SwitchFilter
-                let filterName= isMono && isLight ? (document.getElementById(`nina-name-${f.id}`) || {value:''}).value.trim()
+                // Mono: nome assegnato o nome standard (adpNomeFiltro, smart.js)
+                let _nf = (isMono && isLight) ? adpNomeFiltro(f.id, '') : null;
+                if (_nf && _nf.standard) _nomiStd.push(_nf.nome);
+                if (!isMono && isLight && _oscNome && _oscNome.standard) _nomiStd.push(_oscNome.nome);
+                let filterName= _nf ? _nf.nome
                               : (!isMono && isLight && oscFilterName) ? oscFilterName : null;
                 let imageType = f.id.includes('dark') ? "DARK" : f.id.includes('bias') ? "BIAS" : "LIGHT";
 
@@ -401,6 +402,7 @@
             a.setAttribute("href", dataStr);
             a.setAttribute("download", `AD_Seq_${targetSelezionato.name.replace(/\s+/g,'_')}.json`);
             document.body.appendChild(a); a.click(); a.remove();
+            adpAvvisoNomiStandard(_nomiStd, 'export');
         }
 
         function esportaASIAIR() {
