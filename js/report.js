@@ -224,9 +224,9 @@
 
             // ── Dati ─────────────────────────────────────────────────
             var tName = targetSelezionato.name || 'Target';
-            var tType = targetSelezionato.type || '--';
+            var tType = (typeof mapTypeTrans === 'function' && targetSelezionato.type) ? (mapTypeTrans(targetSelezionato.type) || targetSelezionato.type) : (targetSelezionato.type || '--');
             var tMag  = targetSelezionato.mag  || '--';
-            var tDist = targetSelezionato.dist || '--';
+            var tDist = (typeof formatDist === 'function') ? formatDist(targetSelezionato.dist) : (targetSelezionato.dist || '--');
             var tSize = targetSelezionato.size ? targetSelezionato.size+"'" : '--';
             var raDeg  = (fovCenterOverride && fovCenterOverride.raDeg  != null) ? fovCenterOverride.raDeg  : targetSelezionato.ra*15;
             var decDeg = (fovCenterOverride && fovCenterOverride.decDeg != null) ? fovCenterOverride.decDeg : targetSelezionato.dec;
@@ -418,9 +418,9 @@
             if (!nightsData.length) { mostraAvviso(_t('rpt_alert_no_nights'), 'warn'); return; }
 
             var tName = targetSelezionato.name || 'Target';
-            var tType = targetSelezionato.type || '--';
+            var tType = (typeof mapTypeTrans === 'function' && targetSelezionato.type) ? (mapTypeTrans(targetSelezionato.type) || targetSelezionato.type) : (targetSelezionato.type || '--');
             var tMag  = targetSelezionato.mag  || '--';
-            var tDist = targetSelezionato.dist || '--';
+            var tDist = (typeof formatDist === 'function') ? formatDist(targetSelezionato.dist) : (targetSelezionato.dist || '--');
             var tSize = targetSelezionato.size ? targetSelezionato.size+"'" : '--';
             var raDeg2  = (fovCenterOverride && fovCenterOverride.raDeg  != null) ? fovCenterOverride.raDeg  : targetSelezionato.ra*15;
             var decDeg2 = (fovCenterOverride && fovCenterOverride.decDeg != null) ? fovCenterOverride.decDeg : targetSelezionato.dec;

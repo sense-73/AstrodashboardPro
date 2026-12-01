@@ -476,7 +476,7 @@ function toggleLock(id) {
                 let countCell = isL
                     ? `<div style="display:flex;align-items:center;gap:3px;">
                            <input type="number" id="${f.id}-count" value="${f.dC}" min="0" oninput="calcolaTempi()" style="width:100%!important;text-align:center;padding:3px!important;flex:1;">
-                           <span id="${f.id}-count-lock" onclick="toggleLock('${f.id}-count')" title="Blocca pose" style="cursor:pointer;opacity:0.4;user-select:none;line-height:1;display:inline-flex;align-items:center;" data-locked="0"><svg width="15" height="15" style="vertical-align:middle"><use href="#i-lock-open"/></svg></span>
+                           <span id="${f.id}-count-lock" onclick="toggleLock('${f.id}-count')" title="${t('lock_count')}" data-i18n-title="lock_count" style="cursor:pointer;opacity:0.4;user-select:none;line-height:1;display:inline-flex;align-items:center;" data-locked="0"><svg width="15" height="15" style="vertical-align:middle"><use href="#i-lock-open"/></svg></span>
                        </div>`
                     : `<input type="number" id="${f.id}-count" value="${f.dC}" min="0" oninput="calcolaTempi()" style="width:100%!important;text-align:center;padding:3px!important;">`;
 
@@ -492,7 +492,7 @@ function toggleLock(id) {
                     ? `<input type="number" id="${f.id}-exp" value="0" min="0" oninput="calcolaTempi()" style="width:100%!important;text-align:center;padding:3px!important;">`
                     : `<div style="display:flex;align-items:center;gap:3px;">
                            <input type="number" id="${f.id}-exp" value="${f.dE}" min="0" oninput="sincronizzaDarkDaLight();calcolaTempi()" style="width:48px!important;text-align:center;padding:3px!important;flex:1;">
-                           <span id="${f.id}-lock" onclick="toggleLock('${f.id}')" title="Blocca secondi" style="cursor:pointer;opacity:0.4;user-select:none;line-height:1;display:inline-flex;align-items:center;" data-locked="0"><svg width="15" height="15" style="vertical-align:middle"><use href="#i-lock-open"/></svg></span>
+                           <span id="${f.id}-lock" onclick="toggleLock('${f.id}')" title="${t('lock_secs')}" data-i18n-title="lock_secs" style="cursor:pointer;opacity:0.4;user-select:none;line-height:1;display:inline-flex;align-items:center;" data-locked="0"><svg width="15" height="15" style="vertical-align:middle"><use href="#i-lock-open"/></svg></span>
                        </div>`;
 
                 // HDR cell: colonna dedicata, nascosta di default in Smart
@@ -536,11 +536,11 @@ function toggleLock(id) {
                         </div>`) +
                         _adpCell('pose', t('tbl_col_pose'), `<div style="display:flex;align-items:center;gap:3px;">
                             <input type="number" id="${f.id}-hdr-count" value="0" min="0" oninput="calcolaTempi()" style="width:100%!important;text-align:center;padding:3px!important;background:#1a0d2e;color:#bb86fc;border:1px solid #3a2050;">
-                            <span id="${f.id}-hdr-count-lock" onclick="toggleLock('${f.id}-hdr-count')" title="Blocca pose HDR" style="cursor:pointer;opacity:0.4;user-select:none;line-height:1;display:inline-flex;align-items:center;" data-locked="0"><svg width="15" height="15" style="vertical-align:middle"><use href="#i-lock-open"/></svg></span>
+                            <span id="${f.id}-hdr-count-lock" onclick="toggleLock('${f.id}-hdr-count')" title="${t('lock_count_hdr')}" data-i18n-title="lock_count_hdr" style="cursor:pointer;opacity:0.4;user-select:none;line-height:1;display:inline-flex;align-items:center;" data-locked="0"><svg width="15" height="15" style="vertical-align:middle"><use href="#i-lock-open"/></svg></span>
                         </div>`) +
                         _adpCell('secs', t('tbl_col_secs'), `<div style="display:flex;align-items:center;gap:3px;">
                             <input type="number" id="${f.id}-hdr-exp" value="" placeholder="s" min="0" oninput="calcolaTempi()" style="width:48px!important;text-align:center;padding:3px!important;flex:1;color:#bb86fc;background:#1a0d2e;border:1px solid #3a2050;">
-                            <span id="${f.id}-hdr-exp-lock" onclick="toggleLock('${f.id}-hdr-exp')" title="Blocca secondi HDR" style="cursor:pointer;opacity:0.4;user-select:none;line-height:1;display:inline-flex;align-items:center;" data-locked="0"><svg width="15" height="15" style="vertical-align:middle"><use href="#i-lock-open"/></svg></span>
+                            <span id="${f.id}-hdr-exp-lock" onclick="toggleLock('${f.id}-hdr-exp')" title="${t('lock_secs_hdr')}" data-i18n-title="lock_secs_hdr" style="cursor:pointer;opacity:0.4;user-select:none;line-height:1;display:inline-flex;align-items:center;" data-locked="0"><svg width="15" height="15" style="vertical-align:middle"><use href="#i-lock-open"/></svg></span>
                         </div>`) +
                         _adpCell('gain', t('tbl_col_gain'), `<input type="text" id="${f.id}-hdr-gain" value="Auto" style="width:100%!important;text-align:center;padding:3px!important;background:#1a0d2e;border:1px solid #3a2050;">`) +
                         _adpCell('off', t('tbl_col_offset'), `<input type="text" id="${f.id}-hdr-offset" value="Auto" style="width:100%!important;text-align:center;padding:3px!important;background:#1a0d2e;border:1px solid #3a2050;">`) +

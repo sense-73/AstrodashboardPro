@@ -203,7 +203,7 @@
     renderChart();
     updateStats();
     show('hz-results');
-    document.getElementById('hz-pt-count').textContent = HZ.profile.length + ' punti';
+    document.getElementById('hz-pt-count').textContent = t('hz_points').replace('{n}', HZ.profile.length);
   }
 
   // ─── Lettura parametri da UI ──────────────────────────────────────────────
@@ -479,7 +479,7 @@
       setVal('hz-sm', HZ.opts.smoothRadius); setText('hz-sm-v', String(HZ.opts.smoothRadius));
       // Mostra i risultati senza anteprima (non abbiamo l'immagine)
       show('hz-results');
-      document.getElementById('hz-pt-count').textContent = HZ.profile.length + ' punti';
+      document.getElementById('hz-pt-count').textContent = t('hz_points').replace('{n}', HZ.profile.length);
       renderChart(); updateStats();
       // Aggiorna il grafico FOV se disponibile (e ricalcola gli orari)
       refreshFovChart();
@@ -664,7 +664,7 @@
   // ─── Geolocalizzazione ────────────────────────────────────────────────────
   function geolocate() {
     const btn = document.getElementById('hz-geo-btn');
-    if (!navigator.geolocation) { showMsg('Geolocalizzazione non supportata dal browser.'); return; }
+    if (!navigator.geolocation) { showMsg(t('hz_geo_unsupported')); return; }
     if (btn) { btn.textContent = '…'; btn.disabled = true; }
     navigator.geolocation.getCurrentPosition(
       pos => {
@@ -679,7 +679,7 @@
       },
       err => {
         if (btn) { btn.textContent = '📍 GPS'; btn.disabled = false; }
-        showMsg('Impossibile ottenere la posizione: ' + err.message);
+        showMsg(t('hz_geo_error') + err.message);
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -884,7 +884,7 @@
           dz.style.paddingTop = '14px';
           dz.style.paddingBottom = '14px';
           const sub = dz.querySelector('p:last-child');
-          if (sub) sub.textContent = '📁 ' + file.name + sphereBadge + ' — clicca per cambiare';
+          if (sub) sub.textContent = '📁 ' + file.name + sphereBadge + ' — ' + t('hz_click_change');
         }
         setRunBtnActive(true);
         show('hz-controls');
@@ -994,7 +994,7 @@
 
   // Applica al grafico FOV e torna alla sezione pianificazione
   window.hzApplyToFov = function () {
-    if (!HZ.profile.length) { alert('Nessun profilo rilevato. Esegui prima il rilevamento orizzonte.'); return; }
+    if (!HZ.profile.length) { alert(t('hz_no_profile')); return; }
     saveToLocalStorage();
     refreshFovChart();
     if (typeof _showView === 'function') _showView('planning-view');
@@ -1029,15 +1029,15 @@
       try {
         const data = JSON.parse(ev.target.result);
         if (data.type !== 'adp_horizon_backup' || !data.profile) {
-          alert('File non valido. Usa un file backup_horizon.json generato da AstroDashboard PRO.'); return;
+          alert(t('hz_backup_invalid')); return;
         }
         localStorage.setItem(LS_KEY, JSON.stringify(data));
         if (loadFromLocalStorage()) {
           // Applica automaticamente al grafico FOV (e ricalcola gli orari)
           refreshFovChart();
-          alert('✓ Orizzonte ripristinato: ' + (data.locationName || 'senza nome') + ' · ' + data.profile.length + ' punti — applicato al FOV');
+          alert(t('hz_restored').replace('{name}', data.locationName || t('hz_unnamed')).replace('{n}', data.profile.length));
         }
-      } catch(e) { alert('Errore nel leggere il file di backup.'); }
+      } catch(e) { alert(t('hz_backup_read_err')); }
     };
     r.readAsText(file);
   };

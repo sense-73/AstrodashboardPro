@@ -58,10 +58,14 @@ const _ICON_CAM_UP = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height=
 // ── Crea / recupera il modal ─────────────────────────────────────────────────
 function _getUploadModal() {
     let m = document.getElementById('_dso_upload_modal');
-    if (m) return m;
+    if (m) {
+        if (m.dataset.lang === lang) return m;
+        m.remove();   // lingua cambiata dall'ultima apertura: la finestra viene ricostruita con i testi nuovi
+    }
 
     m = document.createElement('div');
     m.id = '_dso_upload_modal';
+    m.dataset.lang = lang;
     m.style.cssText = 'display:none;position:fixed;inset:0;z-index:10001;background:rgba(5,8,15,0.88);backdrop-filter:blur(5px);align-items:center;justify-content:center;';
 
     const iconCamLg = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c49a3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 20h-7a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v3.5"/><path d="M12 16a3 3 0 1 0 0 -6a3 3 0 0 0 0 6"/><path d="M19 22v-6"/><path d="M22 19l-3 -3l-3 3"/></svg>`;
@@ -74,8 +78,8 @@ function _getUploadModal() {
       <div style="padding:18px 20px 14px;border-bottom:1px solid #21293a;display:flex;align-items:center;gap:10px;">
         <div style="width:32px;height:32px;background:rgba(196,154,60,0.1);border:1px solid rgba(196,154,60,0.3);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${iconCamLg}</div>
         <div>
-          <div style="font-size:14px;font-weight:700;color:#c9d1d9;" id="_dum_title">Carica la tua foto</div>
-          <div style="font-size:11px;color:#6e7a8a;" id="_dum_sub">Foto personale per questo oggetto</div>
+          <div style="font-size:14px;font-weight:700;color:#c9d1d9;" id="_dum_title">${t('uimg_upload')}</div>
+          <div style="font-size:11px;color:#6e7a8a;" id="_dum_sub">${t('uimg_sub_default')}</div>
         </div>
         <button id="_dum_close" style="margin-left:auto;background:transparent;border:none;color:#3d4852;font-size:20px;cursor:pointer;line-height:1;padding:4px 6px;border-radius:6px;transition:color 0.15s;" onmouseover="this.style.color='#ff4444'" onmouseout="this.style.color='#3d4852'">✕</button>
       </div>
@@ -90,7 +94,7 @@ function _getUploadModal() {
              ondrop="_dsoHandleDrop(event)">
           <div id="_dum_placeholder">
             ${iconImg}
-            <div style="font-size:13px;color:#6e7a8a;margin:8px 0 4px;">Trascina qui la tua foto oppure</div>
+            <div style="font-size:13px;color:#6e7a8a;margin:8px 0 4px;">${t('uimg_drop')}</div>
             <div style="font-size:11px;color:#3d4852;">JPG · PNG · WEBP</div>
           </div>
           <div id="_dum_preview" style="display:none;">
@@ -102,19 +106,19 @@ function _getUploadModal() {
         <div id="_dum_error" style="display:none;margin-top:10px;padding:10px 14px;background:rgba(138,74,74,0.12);border:1px solid rgba(138,74,74,0.4);border-radius:8px;font-size:12px;color:#ffaaaa;line-height:1.6;text-align:left;"></div>
 
         <div style="margin-top:12px;padding:10px 12px;background:rgba(196,154,60,0.05);border:1px solid rgba(196,154,60,0.15);border-radius:8px;text-align:left;">
-          <div style="font-size:10px;color:#c49a3c;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Formato consigliato</div>
+          <div style="font-size:10px;color:#c49a3c;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">${t('uimg_fmt_title')}</div>
           <div style="font-size:11px;color:#6e7a8a;line-height:1.7;">
             <span style="color:#c9d1d9;">512 × 512 pixel</span> — 72 dpi<br>
-            Peso massimo <span style="color:#c9d1d9;">3 MB</span> &nbsp;·&nbsp; Formati: <span style="color:#c9d1d9;">JPG, PNG, WEBP</span><br>
-            <span style="color:#3d4852;font-size:10px;">L'immagine verrà ridimensionata automaticamente prima del salvataggio.</span>
+            ${t('uimg_max_weight')} <span style="color:#c9d1d9;">3 MB</span> &nbsp;·&nbsp; ${t('uimg_formats')}: <span style="color:#c9d1d9;">JPG, PNG, WEBP</span><br>
+            <span style="color:#3d4852;font-size:10px;">${t('uimg_auto_resize')}</span>
           </div>
         </div>
       </div>
 
       <div style="padding:16px 20px;display:flex;gap:10px;justify-content:flex-end;">
-        <button id="_dum_btn_cancel" style="background:transparent;border:1px solid #21293a;color:#6e7a8a;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;transition:all 0.15s;" onmouseover="this.style.borderColor='#3d4852';this.style.color='#c9d1d9'" onmouseout="this.style.borderColor='#21293a';this.style.color='#6e7a8a'">Annulla</button>
-        <button id="_dum_btn_browse" style="background:linear-gradient(135deg,#c49a3c,#a07828);border:none;color:#0d1117;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">${iconBrowse} Scegli file</button>
-        <button id="_dum_btn_save" style="display:none;background:linear-gradient(135deg,#4a8a6f,#2d6b52);border:none;color:#fff;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">✓ Salva foto</button>
+        <button id="_dum_btn_cancel" style="background:transparent;border:1px solid #21293a;color:#6e7a8a;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;transition:all 0.15s;" onmouseover="this.style.borderColor='#3d4852';this.style.color='#c9d1d9'" onmouseout="this.style.borderColor='#21293a';this.style.color='#6e7a8a'">${t('cancel')}</button>
+        <button id="_dum_btn_browse" style="background:linear-gradient(135deg,#c49a3c,#a07828);border:none;color:#0d1117;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">${iconBrowse} ${t('uimg_choose')}</button>
+        <button id="_dum_btn_save" style="display:none;background:linear-gradient(135deg,#4a8a6f,#2d6b52);border:none;color:#fff;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;transition:opacity 0.15s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">${t('uimg_save')}</button>
       </div>
     </div>`;
 
@@ -170,17 +174,17 @@ function _dsoProcessFile(file) {
     if (bsSv) bsSv.style.display = 'none';
 
     if (!file.type.startsWith('image/')) {
-        _dsoShowUploadError('Il file selezionato non è un\'immagine.<br>Usa un file <b>JPG, PNG</b> o <b>WEBP</b>.');
+        _dsoShowUploadError(t('uimg_not_image'));
         return;
     }
 
     const fileMB = file.size / (1024 * 1024);
     if (fileMB > _MAX_FILE_MB) {
         _dsoShowUploadError(
-            `<b>File troppo pesante</b> (${fileMB.toFixed(1)} MB — limite ${_MAX_FILE_MB} MB).<br><br>` +
-            `Prepara la foto con le dimensioni corrette:<br>` +
+            t('uimg_too_heavy').replace('{mb}', fileMB.toFixed(1)).replace('{max}', _MAX_FILE_MB) + `<br><br>` +
+            t('uimg_prepare') + `<br>` +
             `<span style="color:#ffcc88;">512 × 512 pixel &nbsp;·&nbsp; 72 dpi &nbsp;·&nbsp; max ${_MAX_FILE_MB} MB</span><br><br>` +
-            `Puoi ridimensionarla gratuitamente con:<br>` +
+            t('uimg_resize_with') + `<br>` +
             `<b>squoosh.app</b> &nbsp;·&nbsp; <b>compressor.io</b> &nbsp;·&nbsp; Photoshop &nbsp;·&nbsp; GIMP`
         );
         return;
@@ -192,9 +196,9 @@ function _dsoProcessFile(file) {
         img.onload = () => {
             if (img.width > _MAX_FILE_PX || img.height > _MAX_FILE_PX) {
                 _dsoShowUploadError(
-                    `<b>Immagine troppo grande</b> (${img.width} × ${img.height} px).<br><br>` +
-                    `Ridimensionala a <span style="color:#ffcc88;">512 × 512 pixel</span> prima di caricarla.<br>` +
-                    `Usa <b>squoosh.app</b> o <b>compressor.io</b> (gratuiti, online).`
+                    t('uimg_too_big').replace('{w}', img.width).replace('{h}', img.height) + `<br><br>` +
+                    t('uimg_resize_to').replace('{size}', `<span style="color:#ffcc88;">512 × 512 pixel</span>`) + `<br>` +
+                    t('uimg_use_tools').replace('{tools}', `<b>squoosh.app</b> / <b>compressor.io</b>`)
                 );
                 return;
             }
@@ -258,8 +262,8 @@ function dsoUploadFoto(tObj, wrapEl, imgEl) {
     const btnBr = document.getElementById('_dum_btn_browse');
     const btnSv = document.getElementById('_dum_btn_save');
 
-    if (title) title.textContent = 'Carica la tua foto';
-    if (sub)   sub.textContent   = tObj.name ? `Foto personale per ${tObj.name}` : 'Foto personale';
+    if (title) title.textContent = t('uimg_upload');
+    if (sub)   sub.textContent   = tObj.name ? t('uimg_sub_for').replace('{name}', tObj.name) : t('uimg_sub');
 
     if (btnBr) {
         btnBr.onclick = () => {
@@ -279,7 +283,7 @@ function dsoUploadFoto(tObj, wrapEl, imgEl) {
             const target = _dumState.wrapEl._userImgEl || _dumState.imgEl;
             _dsoApplyUserImg(target, _dumState.wrapEl, _dumState.pendingDataUrl, delBtn);
             _chiudiUploadModal();
-            mostraAvviso('📸 Foto personale salvata!', 'ok');
+            mostraAvviso(t('uimg_saved'), 'ok');
         };
     }
 

@@ -436,7 +436,7 @@
             });
             if (!hasPoses) { mostraAvviso(t("alert_no_frames"), "warn"); return; }
             let rotAngle = parseFloat((document.getElementById('fov-rotation')||{value:'0'}).value) || 0;
-            let report = `ASIAIR Plan — ${targetSelezionato.name}\n${'─'.repeat(40)}\nCoordinate J2000:\n  RA  ${raStr}\n  Dec ${decStr}\n\nAngle suggerito: ${rotAngle.toFixed(1)}°\n\nPiano di scatto:${planRows}\n\nCSV per ASIAIR:\n${csvRow}`;
+            let report = `ASIAIR Plan — ${targetSelezionato.name}\n${'─'.repeat(40)}\n${t('asi_coords')}\n  RA  ${raStr}\n  Dec ${decStr}\n\n${t('asi_angle')} ${rotAngle.toFixed(1)}°\n\n${t('asi_plan')}${planRows}\n\n${t('asi_csv')}\n${csvRow}`;
             let modal = document.getElementById('asiair-modal');
             if (modal) {
                 let reportEl = document.getElementById('asiair-report-content');

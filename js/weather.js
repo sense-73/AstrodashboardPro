@@ -232,9 +232,7 @@
             let latVal = _parseCoord(document.getElementById('lat').value);
             let lonVal = _parseCoord(document.getElementById('lon').value);
             if (isNaN(latVal) || isNaN(lonVal) || latVal < -90 || latVal > 90 || lonVal < -180 || lonVal > 180) {
-                mostraAvviso(lang === 'it'
-                    ? 'Coordinate non valide. Formati accettati: 44.494 · 44,494 · 44°29\'38"N · 44°29.6\'N · 44.494N'
-                    : 'Invalid coordinates. Accepted: 44.494 · 44,494 · 44°29\'38"N · 44°29.6\'N · 44.494N', 'warn');
+                mostraAvviso(t('coord_invalid') + ' 44.494 · 44,494 · 44°29\'38"N · 44°29.6\'N · 44.494N', 'warn');
                 return;
             }
             // Aggiorna i campi con il valore decimale normalizzato
@@ -738,7 +736,7 @@
                     let maxC = Math.max(b, m, a), icM = "☁️", dsM = "overcast";
                     if (maxC < 15) { icM = "☀️"; dsM = "clear"; } else if (maxC < 40) { icM = "🌤️"; dsM = "partly_cloudy"; } else if (maxC < 75) { icM = "⛅"; dsM = "mostly_cloudy"; }
                     if (altS < -6) { if (maxC < 15) icM = "✨"; else if (maxC < 40) icM = "🌙"; }
-                    let tOra = dOra.toLocaleDateString(lang==='it'?'it-IT':'en-US', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+                    let tOra = dOra.toLocaleDateString(adpDateLocale(), { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
                     let tdEl = document.getElementById('time-display');
                     if (tdEl) tdEl.innerHTML = `<span style="font-size:1.5em;vertical-align:middle;margin-right:5px;">${icM}</span> ${tOra} <br><span style="font-size:0.75em;color:#aaa;text-transform:uppercase;">${t("weather")}: <b style="color:#fff;">${t(dsM)}</b></span>`;
                     document.getElementById('val-basse').innerText = b+"%"; document.getElementById('val-medie').innerText = m+"%"; document.getElementById('val-alte').innerText = a+"%";
@@ -775,7 +773,7 @@
                     _disegnaLayerVento(vs, wdir, R_NUV);
                     return;
                 }
-                let tOra = dOra.toLocaleDateString(lang==='it'?'it-IT':'en-US', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+                let tOra = dOra.toLocaleDateString(adpDateLocale(), { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
                 // Calcolo inquinamento lunare per quest'ora specifica
                 let mPFut = SunCalc.getMoonPosition(dOra, latCorrente, lonCorrente);
                 let mIFut = SunCalc.getMoonIllumination(dOra);
@@ -805,7 +803,7 @@
             if (step === 0) {
                 tOra = t("now") + " (" + new Date().toLocaleTimeString('it-IT', {hour: '2-digit', minute:'2-digit'}) + ")";
             } else {
-                tOra = dOra.toLocaleDateString(lang==='it'?'it-IT':'en-US', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+                tOra = dOra.toLocaleDateString(adpDateLocale(), { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
             }
             if (step > 0 && dOra.getHours() === 0) aggiornaEffemeridi(dOra);
 
@@ -1909,7 +1907,7 @@
                     if (ch.tagName === 'OPTGROUP') {
                         let ops = Array.from(ch.children).filter(o => !o.hidden && o.style.display !== 'none');
                         if (sel.id === 'filter-db-select') ops = ops.slice().sort((a, b) => {
-                            const ga = /^generic/i.test(a.textContent), gb = /^generic/i.test(b.textContent);
+                            const ga = a.dataset.generic === '1' || /^generic/i.test(a.textContent), gb = b.dataset.generic === '1' || /^generic/i.test(b.textContent);
                             if (ga !== gb) return ga ? 1 : -1;
                             const ma = a.textContent.split(' ')[0].toLowerCase(), mb = b.textContent.split(' ')[0].toLowerCase();
                             return ma < mb ? -1 : ma > mb ? 1 : banda(a.value) - banda(b.value);

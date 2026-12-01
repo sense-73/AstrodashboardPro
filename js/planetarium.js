@@ -21,7 +21,7 @@
             if (isSessionDateToday() && step === 0) {
                 _dispOra = t("now") + " (" + new Date().toLocaleTimeString('it-IT', {hour: '2-digit', minute:'2-digit'}) + ")";
             } else {
-                _dispOra = dOra.toLocaleDateString(lang==='it'?'it-IT':'en-US', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+                _dispOra = dOra.toLocaleDateString(adpDateLocale(), { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
             }
             document.getElementById('astro-time-display').innerHTML = "<svg width=\"22\" height=\"22\" style=\"display:inline-block;vertical-align:middle;flex-shrink:0\" stroke=\"currentColor\" fill=\"none\"><use href=\"#i-eye-spark\"/></svg> " + _dispOra;
             
@@ -131,7 +131,7 @@
             // ── Bottone upload ────────────────────────────────────
             const uploadBtn = document.createElement('button');
             uploadBtn.className = 'dso-upload-btn';
-            uploadBtn.title     = 'Carica la tua foto';
+            uploadBtn.title     = t('uimg_upload');
             uploadBtn.innerHTML = (typeof _ICON_CAM_UP !== 'undefined') ? _ICON_CAM_UP : '📷';
             uploadBtn.onclick   = e => { e.stopPropagation(); dsoUploadFoto(tObj, wrap, imgEl); };
             wrap.appendChild(uploadBtn);
@@ -139,7 +139,7 @@
             // ── Bottone elimina foto utente ───────────────────────
             const delBtn = document.createElement('button');
             delBtn.className    = 'dso-delete-btn';
-            delBtn.title        = 'Rimuovi foto personale';
+            delBtn.title        = t('uimg_delete');
             delBtn.textContent  = '✕';
             // display gestito interamente da CSS (.dso-card:hover .dso-icon-img.has-user-img .dso-delete-btn)
             delBtn.onclick = e => { e.stopPropagation(); dsoDeleteFoto(tObj, wrap, imgEl, imgPath); };
@@ -207,7 +207,7 @@
                 let v = inp.value.trim().toLowerCase().replace(/\s+/g, ''); box.innerHTML = '';
                 if (!v) { box.style.display = 'none'; return; }
                 let m = dsoDatabase.filter(d => d.id.toLowerCase().includes(v) || d.name.toLowerCase().replace(/\s+/g, '').includes(v) || (d[lang] && d[lang].toLowerCase().replace(/\s+/g, '').includes(v)));
-                if (m.length > 0) { box.style.display = 'block'; m.forEach(x => { let li = document.createElement('li'); let _tipo = x.type ? `<span style="color:#6e7a8a; font-size:0.82em; margin-left:6px;">${x.type}</span>` : ''; li.innerHTML = `${getLocalizedName(x)}${_tipo}`; li.onclick = () => { inp.value = getLocalizedName(x); box.style.display = 'none'; apriPianificazione(x); }; box.appendChild(li); }); } else box.style.display = 'none';
+                if (m.length > 0) { box.style.display = 'block'; m.forEach(x => { let li = document.createElement('li'); let _tipo = x.type ? `<span style="color:#6e7a8a; font-size:0.82em; margin-left:6px;">${mapTypeTrans(x.type) || x.type}</span>` : ''; li.innerHTML = `${getLocalizedName(x)}${_tipo}`; li.onclick = () => { inp.value = getLocalizedName(x); box.style.display = 'none'; apriPianificazione(x); }; box.appendChild(li); }); } else box.style.display = 'none';
             });
             inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); box.style.display = 'none'; eseguiRicerca(iId); } });
             document.addEventListener('click', e => { if (e.target !== inp) box.style.display = 'none'; });
@@ -367,12 +367,13 @@
                             if (l2 === 'it') return /^(ammasso|resto|gruppo|oggetto)/i.test(w) ? 'un' : 'una';
                             if (l2 === 'es') return /^(cúmulo|remanente|grupo|objeto)/i.test(w) ? 'un' : 'una';
                             return /^([aeiou]|h ii)/i.test(w) ? 'an' : 'a'; };
-                        let _pt = /\.$/.test(String(dist)) ? '' : '.';
+                        let _dTxt = (wLang === 'it' || typeof formatDist !== 'function') ? dist : formatDist(dist);   // distanza nella lingua della descrizione
+                        let _pt = /\.$/.test(String(_dTxt)) ? '' : '.';
                         let dscBase = tyLabel
                             ? { it: `${qClean.toUpperCase()} è ${_art('it')} ${tyLabel}.`, en: `${qClean.toUpperCase()} is ${_art('en')} ${tyLabel}.`, es: `${qClean.toUpperCase()} es ${_art('es')} ${tyLabel}.`, zh: `${qClean.toUpperCase()} 是一个${tyLabel}。` }
                             : { it: `${qClean.toUpperCase()} — oggetto astronomico.`, en: `${qClean.toUpperCase()} — astronomical object.`, es: `${qClean.toUpperCase()} — objeto astronómico.`, zh: `${qClean.toUpperCase()} — 天文天体。` };
                         let mgLine = mg !== "N/D" ? { it:` Magnitudine: ${mg}.`, en:` Magnitude: ${mg}.`, es:` Magnitud: ${mg}.`, zh:` 星等：${mg}。` } : {it:'',en:'',es:'',zh:''};
-                        let dLine  = dist !== "N/D" ? { it:` Distanza stimata: ${dist}${_pt}`, en:` Estimated distance: ${dist}${_pt}`, es:` Distancia estimada: ${dist}${_pt}`, zh:` 估计距离：${dist}。` } : {it:'',en:'',es:'',zh:''};
+                        let dLine  = dist !== "N/D" ? { it:` Distanza stimata: ${dist}${_pt}`, en:` Estimated distance: ${_dTxt}${_pt}`, es:` Distancia estimada: ${_dTxt}${_pt}`, zh:` 估计距离：${_dTxt}。` } : {it:'',en:'',es:'',zh:''};
                         let src    = { it:" (Fonte: SIMBAD / CDS Strasburgo)", en:" (Source: SIMBAD / CDS Strasbourg)", es:" (Fuente: SIMBAD / CDS Estrasburgo)", zh:" （数据来源：SIMBAD / CDS 斯特拉斯堡）" };
                         if (d.indexOf('#=ADP-catalogo') === 0) src = { it:" (Fonte: catalogo Stellarium / OpenNGC)", en:" (Source: Stellarium / OpenNGC catalogue)", es:" (Fuente: catálogo Stellarium / OpenNGC)", zh:" （数据来源：Stellarium / OpenNGC 星表）" };
                         return (dscBase[wLang]||dscBase['en'])+(mgLine[wLang]||'')+(dLine[wLang]||'')+(src[wLang]||src['en']);
@@ -422,7 +423,7 @@
                                 if(st) st.style.display='none'; inp.value='';
                                 let desc = res ? res.desc : _simbadDesc();
                                 let link = res ? res.link : `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(qClean)}`;
-                                apriPianificazione({ name:qClean.toUpperCase(), ra:ra/15, dec:dec, type:ty, mag:mg, dist:dist, link:link, desc:desc, tips:"Dati scaricati in tempo reale." });
+                                apriPianificazione({ name:qClean.toUpperCase(), ra:ra/15, dec:dec, type:ty, mag:mg, dist:dist, link:link, desc:desc, tips:"Dati scaricati in tempo reale.", tips_en:"Data downloaded in real time.", tips_es:"Datos descargados en tiempo real.", tips_zh:"数据为实时下载。" });
                             });
                         }
 
@@ -454,28 +455,28 @@
                                     if(st) st.style.display='none'; inp.value='';
                                     let desc = res ? res.desc : (wdDesc ? wdDesc + '\n\n' + _simbadDesc() : _simbadDesc());
                                     let link = res ? res.link : (wpTitle ? `https://${wpLang2}.wikipedia.org/wiki/${encodeURIComponent(wpTitle)}` : `https://www.wikidata.org/wiki/${entityId}`);
-                                    apriPianificazione({ name:qClean.toUpperCase(), ra:ra/15, dec:dec, type:ty, mag:mg, dist:dist, link:link, desc:desc, tips:"Dati scaricati in tempo reale." });
+                                    apriPianificazione({ name:qClean.toUpperCase(), ra:ra/15, dec:dec, type:ty, mag:mg, dist:dist, link:link, desc:desc, tips:"Dati scaricati in tempo reale.", tips_en:"Data downloaded in real time.", tips_es:"Datos descargados en tiempo real.", tips_zh:"数据为实时下载。" });
                                 });
                             } else {
                                 // Nessun sitelink Wikipedia — usa descrizione Wikidata + SIMBAD
                                 if(st) st.style.display='none'; inp.value='';
                                 let desc = wdDesc ? wdDesc + '\n\n' + _simbadDesc() : _simbadDesc();
                                 let link = `https://www.wikidata.org/wiki/${entityId}`;
-                                apriPianificazione({ name:qClean.toUpperCase(), ra:ra/15, dec:dec, type:ty, mag:mg, dist:dist, link:link, desc:desc, tips:"Dati scaricati in tempo reale." });
+                                apriPianificazione({ name:qClean.toUpperCase(), ra:ra/15, dec:dec, type:ty, mag:mg, dist:dist, link:link, desc:desc, tips:"Dati scaricati in tempo reale.", tips_en:"Data downloaded in real time.", tips_es:"Datos descargados en tiempo real.", tips_zh:"数据为实时下载。" });
                             }
                         }).catch(()=>{
                             if(st) st.style.display='none'; inp.value='';
-                            apriPianificazione({ name:qClean.toUpperCase(), ra:ra/15, dec:dec, type:ty, mag:mg, dist:dist, link:`https://www.wikidata.org/wiki/${entityId}`, desc:_simbadDesc(), tips:"Dati scaricati in tempo reale." });
+                            apriPianificazione({ name:qClean.toUpperCase(), ra:ra/15, dec:dec, type:ty, mag:mg, dist:dist, link:`https://www.wikidata.org/wiki/${entityId}`, desc:_simbadDesc(), tips:"Dati scaricati in tempo reale.", tips_en:"Data downloaded in real time.", tips_es:"Datos descargados en tiempo real.", tips_zh:"数据为实时下载。" });
                         });
                     }).catch(()=>{
                         if(st) st.style.display='none'; inp.value='';
-                        apriPianificazione({ name:qClean.toUpperCase(), ra:ra/15, dec:dec, type:ty, mag:mg, dist:dist, link:`https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(qClean)}`, desc:_simbadDesc(), tips:"Dati scaricati in tempo reale." });
+                        apriPianificazione({ name:qClean.toUpperCase(), ra:ra/15, dec:dec, type:ty, mag:mg, dist:dist, link:`https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(qClean)}`, desc:_simbadDesc(), tips:"Dati scaricati in tempo reale.", tips_en:"Data downloaded in real time.", tips_es:"Datos descargados en tiempo real.", tips_zh:"数据为实时下载。" });
                     });
                 }
             }).catch(() => { 
                 if(st) { st.style.color = '#ff4444'; st.innerText = "Not found."; setTimeout(() => { if(st) st.style.display='none'; }, 2500); }
                 inp.value = '';
-                mostraAvviso('❌ SIMBAD non raggiungibile. Controlla la connessione.', 'error');
+                mostraAvviso(t('simbad_unreachable'), 'error');
             });
         }
 
@@ -658,14 +659,14 @@
 
             if (_isTouchDevice()) {
                 document.getElementById('dso-gallery-sheet-title').textContent = name;
-                document.getElementById('dso-gallery-sheet-grid').innerHTML = '<div class="dso-gallery-loading">&#9203; Caricamento...</div>';
+                document.getElementById('dso-gallery-sheet-grid').innerHTML = '<div class="dso-gallery-loading">&#9203; ' + t('gallery_loading') + '</div>';
                 document.getElementById('dso-gallery-sheet').classList.add('visible');
                 document.getElementById('dso-gallery-overlay').classList.add('visible');
                 _fetchGalleryImages(dsoObj.name, 'dso-gallery-sheet-grid');
             } else {
                 document.getElementById('dso-gallery-title').textContent = name;
                 document.getElementById('dso-gallery-sub').textContent   = sub;
-                document.getElementById('dso-gallery-grid').innerHTML    = '<div class="dso-gallery-loading">&#9203; Caricamento...</div>';
+                document.getElementById('dso-gallery-grid').innerHTML    = '<div class="dso-gallery-loading">&#9203; ' + t('gallery_loading') + '</div>';
 
                 const popup = document.getElementById('dso-gallery-popup');
                 popup.classList.add('visible');
@@ -707,14 +708,14 @@
                 _renderGalleryImages(photos, gridEl);
             } catch(e) {
                 const gridEl2 = document.getElementById(gridId);
-                if (gridEl2) gridEl2.innerHTML = '<div class="dso-gallery-empty">&#9888;<br>Immagini non disponibili</div>';
+                if (gridEl2) gridEl2.innerHTML = '<div class="dso-gallery-empty">&#9888;<br>' + t('gallery_unavailable') + '</div>';
             }
         }
 
         function _renderGalleryImages(photos, gridEl) {
             if (!gridEl) return;
             if (!photos || photos.length === 0) {
-                gridEl.innerHTML = '<div class="dso-gallery-empty">&#128300;<br>Nessuna immagine trovata</div>';
+                gridEl.innerHTML = '<div class="dso-gallery-empty">&#128300;<br>' + t('gallery_none') + '</div>';
                 return;
             }
             gridEl.innerHTML = '';

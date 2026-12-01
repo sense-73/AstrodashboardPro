@@ -657,7 +657,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6l0 13" /><path d="M12 6l0 13" /><path d="M21 6l0 13" /></svg>
                     <span class="nav-manual-text" data-i18n="manual_btn" style="letter-spacing:.3px;">Guida</span>
                 </button>
-                <button onclick="mostraChangelogManuale()" title="Versione & novità" class="nav-version-btn" style="background:rgba(196,154,60,0.08); border:1px solid rgba(196,154,60,0.3); border-radius:5px; padding:3px 8px; color:#c49a3c; font-size:10px; font-weight:700; cursor:pointer; flex-shrink:0; letter-spacing:.5px;">v9.2</button>
+                <button onclick="mostraChangelogManuale()" title="Versione & novità" data-i18n-title="tt_version" class="nav-version-btn" style="background:rgba(196,154,60,0.08); border:1px solid rgba(196,154,60,0.3); border-radius:5px; padding:3px 8px; color:#c49a3c; font-size:10px; font-weight:700; cursor:pointer; flex-shrink:0; letter-spacing:.5px;">v9.2</button>
             </div>
         </div>
 
@@ -1071,7 +1071,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                         </select>
                         <div style="display:flex; gap:6px;">
                             <button class="btn-guide" style="margin:0; padding:5px 10px; border-color:#c49a3c; color:#c49a3c; flex:1;" onclick="salvaTelescopioCustom()"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-save"/></svg> <span data-i18n="save_btn">Salva</span></button>
-                            <button class="btn-guide" style="margin:0; padding:5px 10px; border-color:#f44336; color:#f44336;" onclick="apriEliminaTelescopio()" title="Elimina telescopio salvato"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-trash"/></svg></button>
+                            <button class="btn-guide" style="margin:0; padding:5px 10px; border-color:#f44336; color:#f44336;" onclick="apriEliminaTelescopio()" title="Elimina telescopio salvato" data-i18n-title="tt_del_tel"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-trash"/></svg></button>
                         </div>
                     </div>
                 </div>
@@ -1092,7 +1092,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                         </select>
                         <div style="display:flex; gap:6px;">
                             <button class="btn-guide" style="margin:0; padding:5px 10px; border-color:#c49a3c; color:#c49a3c; flex:1;" onclick="salvaCameraCustom()"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-save"/></svg> <span data-i18n="save_btn">Salva</span></button>
-                            <button class="btn-guide" style="margin:0; padding:5px 10px; border-color:#f44336; color:#f44336;" onclick="apriEliminaCamera()" title="Elimina sensore salvato"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-trash"/></svg></button>
+                            <button class="btn-guide" style="margin:0; padding:5px 10px; border-color:#f44336; color:#f44336;" onclick="apriEliminaCamera()" title="Elimina sensore salvato" data-i18n-title="tt_del_cam"><svg width="16" height="16" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-trash"/></svg></button>
                         </div>
                     </div>
                 </div>
@@ -1252,14 +1252,14 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                   <button onclick="document.getElementById('hz-restore-chart-input').click()"
                     style="display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(55,138,221,0.35);border-radius:6px;padding:7px 18px;color:#6e7a8a;font-size:13px;cursor:pointer;transition:all .2s;"
                     onmouseover="this.style.borderColor='rgba(55,138,221,0.7)';this.style.color='#378ADD'" onmouseout="this.style.borderColor='rgba(55,138,221,0.35)';this.style.color='#6e7a8a'"
-                    title="Carica orizzonte da file backup">
+                    title="Carica orizzonte da file backup" data-i18n-title="tt_hz_load">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M15 8h.01"/><path d="M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l3.5 3.5"/><path d="M14 14l1 -1c.679 -.653 1.473 -.829 2.214 -.526"/><path d="M19 22v-6"/><path d="M22 19l-3 -3l-3 3"/></svg>
                     <span data-i18n="hz_restore_btn">File orizzonte</span>
                   </button>
                   <button onclick="hzRemoveFromFov()"
                     style="display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(226,75,74,0.35);border-radius:6px;padding:7px 18px;color:#6e7a8a;font-size:13px;cursor:pointer;transition:all .2s;"
                     onmouseover="this.style.borderColor='rgba(226,75,74,0.7)';this.style.color='#E24B4A'" onmouseout="this.style.borderColor='rgba(226,75,74,0.35)';this.style.color='#6e7a8a'"
-                    title="Rimuovi orizzonte personalizzato dal grafico FOV">
+                    title="Rimuovi orizzonte personalizzato dal grafico FOV" data-i18n-title="tt_hz_remove">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M15 8h.01"/><path d="M7 3h11a3 3 0 0 1 3 3v11m-.856 3.099a2.991 2.991 0 0 1 -2.144 .901h-12a3 3 0 0 1 -3 -3v-12c0 -.845 .349 -1.608 .91 -2.153"/><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/><path d="M16.33 12.338c.574 -.054 1.155 .166 1.67 .662l3 3"/><path d="M3 3l18 18"/></svg>
                     <span data-i18n="hz_remove_fov_btn">Reset orizzonte</span>
                   </button>
@@ -1702,7 +1702,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                 <!-- Pannello stima AF PRO (nascosto di default) -->
                 <div data-adp-sez="seq" id="pro-af-stima-panel" style="display:none; background:#111d2e; border-left:3px solid #00aaff44;
                      border-radius:0 0 6px 6px; padding:10px 14px; margin-top:1px; font-size:0.82em; color:#6e7a8a;">
-                    <span style="font-size:0.85em; color:#4a5a6a;">I trigger AF si configurano nel pannello N.I.N.A. Export qui sotto — i valori sono sincronizzati con la sezione Smart.</span>
+                    <span style="font-size:0.85em; color:#4a5a6a;" data-i18n="pro_af_note">I trigger AF si configurano nel pannello N.I.N.A. Export qui sotto — i valori sono sincronizzati con la sezione Smart.</span>
                 </div>
                 <!-- ── Warning Meridian Flip PRO ── -->
                 <div data-adp-sez="seq" class="calc-row" id="pro-flip-warning-row" style="display:none; border-left-color: #ffaa00; margin-top: 6px; background: #1a1a0d; color:#ffaa00; font-size:0.9em;"><div style="display:flex; align-items:center; gap:8px; flex:1;">⚠ <span id="pro-flip-warning-text"></span></div></div>
@@ -1762,12 +1762,12 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                     <svg width="20" height="20" fill="none" stroke="#c49a3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v4" /><path d="M12 17h.01" /><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" /></svg>
                 </div>
                 <div>
-                    <div style="font-size:14px; color:#c9d1d9; font-weight:600; margin-bottom:8px;">Sequenza vuota</div>
-                    <div style="font-size:12px; color:#6e7a8a; line-height:1.6;">Non ci sono pose nella sequenza. Imposta le pose per generare l&#39;esportazione</div>
+                    <div style="font-size:14px; color:#c9d1d9; font-weight:600; margin-bottom:8px;" data-i18n="empty_seq_title">Sequenza vuota</div>
+                    <div style="font-size:12px; color:#6e7a8a; line-height:1.6;" data-i18n="empty_seq_msg">Non ci sono pose nella sequenza. Imposta le pose per generare l&#39;esportazione</div>
                 </div>
             </div>
             <div style="text-align:right;">
-                <button class="btn-a-secondary" style="padding:8px 20px;" onclick="document.getElementById('empty-seq-modal').style.display='none'">Capito</button>
+                <button class="btn-a-secondary" style="padding:8px 20px;" onclick="document.getElementById('empty-seq-modal').style.display='none'" data-i18n="onboarding_got_it">Capito</button>
             </div>
         </div>
     </div>
@@ -2679,7 +2679,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
     <div style="flex:1; min-width:0;">
       <div style="display:flex; align-items:center; gap:8px;">
         <h2 style="font-size:16px; font-weight:600; color:#e8e8f0; margin:0;" data-i18n="hz_title">Orizzonte panoramico</h2>
-        <button onclick="hzOpenGuide()" title="Apri guida" style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;background:rgba(55,138,221,0.10);border:1px solid rgba(55,138,221,0.3);border-radius:50%;color:#378ADD;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s;line-height:1;" onmouseover="this.style.background='rgba(55,138,221,0.22)'" onmouseout="this.style.background='rgba(55,138,221,0.10)'">?</button>
+        <button onclick="hzOpenGuide()" title="Apri guida" data-i18n-title="tt_open_guide" style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;background:rgba(55,138,221,0.10);border:1px solid rgba(55,138,221,0.3);border-radius:50%;color:#378ADD;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;transition:all .15s;line-height:1;" onmouseover="this.style.background='rgba(55,138,221,0.22)'" onmouseout="this.style.background='rgba(55,138,221,0.10)'">?</button>
       </div>
       <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-top:4px;">
         <p style="font-size:12px; color:#6e7a8a; margin:0;" data-i18n="hz_subtitle">Genera il profilo d'orizzonte da una foto · Export NINA, Stellarium, CSV</p>
@@ -2851,7 +2851,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
             <div id="hz-stat-max" style="font-size:16px; font-weight:500; color:#e8e8f0;">—</div>
           </div>
           <div style="background:#0d1117; border-radius:6px; padding:6px 10px; min-width:64px;">
-            <div style="font-size:10px; color:#6e7a8a;">Media</div>
+            <div style="font-size:10px; color:#6e7a8a;" data-i18n="hz_stat_avg">Media</div>
             <div id="hz-stat-avg" style="font-size:16px; font-weight:500; color:#e8e8f0;">—</div>
           </div>
         </div>
@@ -2864,20 +2864,20 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
         <span style="font-size:13px; font-weight:500; color:#e8e8f0;" data-i18n="hz_export_title">Esporta orizzonte</span>
         <span id="hz-pt-count" style="font-size:11px; padding:2px 8px; background:rgba(55,138,221,0.12); color:#378ADD; border-radius:4px;">— punti</span>
-        <span id="hz-saved-badge" style="display:none; font-size:11px; padding:2px 8px; background:rgba(55,170,100,0.15); color:#3da870; border-radius:4px;">✓ Salvato</span>
+        <span id="hz-saved-badge" style="display:none; font-size:11px; padding:2px 8px; background:rgba(55,170,100,0.15); color:#3da870; border-radius:4px;" data-i18n="hz_saved_badge">✓ Salvato</span>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
 <button onclick="hzExportNINA()" style="background:transparent; border:1px solid #21293a; border-radius:6px; padding:7px 14px; color:#e8e8f0; font-size:12px; cursor:pointer; transition:background .12s;" onmouseover="this.style.background='#21293a'" onmouseout="this.style.background='transparent'">NINA (.hrz)</button>
         <button onclick="hzExportStellarium()" style="background:transparent; border:1px solid #21293a; border-radius:6px; padding:7px 14px; color:#e8e8f0; font-size:12px; cursor:pointer; transition:background .12s;" onmouseover="this.style.background='#21293a'" onmouseout="this.style.background='transparent'">Stellarium (.zip)</button>
         <button onclick="hzExportCSV()" style="background:transparent; border:1px solid #21293a; border-radius:6px; padding:7px 14px; color:#e8e8f0; font-size:12px; cursor:pointer; transition:background .12s;" onmouseover="this.style.background='#21293a'" onmouseout="this.style.background='transparent'">CSV</button>
         <button onclick="hzExportJSON()" style="background:transparent; border:1px solid #21293a; border-radius:6px; padding:7px 14px; color:#e8e8f0; font-size:12px; cursor:pointer; transition:background .12s;" onmouseover="this.style.background='#21293a'" onmouseout="this.style.background='transparent'">JSON</button>
-        <button onclick="hzExportBackup()" style="background:transparent; border:1px solid rgba(196,154,60,0.4); border-radius:6px; padding:7px 14px; color:#c49a3c; font-size:12px; cursor:pointer; transition:background .12s;" onmouseover="this.style.background='rgba(196,154,60,0.08)'" onmouseout="this.style.background='transparent'" title="Salva file di backup da ripristinare se la cache viene svuotata">Backup (.json)</button>
+        <button onclick="hzExportBackup()" style="background:transparent; border:1px solid rgba(196,154,60,0.4); border-radius:6px; padding:7px 14px; color:#c49a3c; font-size:12px; cursor:pointer; transition:background .12s;" onmouseover="this.style.background='rgba(196,154,60,0.08)'" onmouseout="this.style.background='transparent'" title="Salva file di backup da ripristinare se la cache viene svuotata" data-i18n-title="tt_hz_backup">Backup (.json)</button>
       </div>
       <p style="font-size:11px; color:#6e7a8a; margin-top:10px;" data-i18n="hz_export_note">Az 0°=Nord, crescente Est · Alt in gradi sopra l'orizzonte · Stellarium: estrai lo zip in Stellarium/landscapes/</p>
       <div style="margin-top:10px; padding-top:10px; border-top:0.5px solid #21293a;">
         <input type="file" id="hz-restore-input" accept=".json" style="display:none" onchange="hzRestoreFromFile(this.files[0])">
-        <button onclick="document.getElementById('hz-restore-input').click()" style="background:transparent; border:1px solid rgba(196,154,60,0.3); border-radius:6px; padding:5px 12px; color:#6e7a8a; font-size:11px; cursor:pointer;" onmouseover="this.style.color='#c49a3c'" onmouseout="this.style.color='#6e7a8a'">↩ Ripristina da backup</button>
-        <span style="font-size:10px; color:#3d4852; margin-left:8px;">Se la cache è stata svuotata, carica il file _backup.json salvato in precedenza</span>
+        <button onclick="document.getElementById('hz-restore-input').click()" style="background:transparent; border:1px solid rgba(196,154,60,0.3); border-radius:6px; padding:5px 12px; color:#6e7a8a; font-size:11px; cursor:pointer;" onmouseover="this.style.color='#c49a3c'" onmouseout="this.style.color='#6e7a8a'" data-i18n="hz_restore_backup_btn">↩ Ripristina da backup</button>
+        <span style="font-size:10px; color:#3d4852; margin-left:8px;" data-i18n="hz_restore_backup_note">Se la cache è stata svuotata, carica il file _backup.json salvato in precedenza</span>
       </div>
     </div>
 
@@ -3126,7 +3126,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
             <div style="padding:0 20px;">
                 <label style="font-size:0.8em; color:#c9d1d9; font-weight:600; display:block; margin-bottom:6px;" data-i18n="filter_db_label">Seleziona filtro dal database</label>
                 <select id="filter-db-select" onchange="selezionaFiltroDB()" style="width:100%; background:#0d1117; color:#c9d1d9; border:1px solid #21293a; border-radius:6px; padding:8px 10px; font-size:0.9em; margin-bottom:14px;">
-                    <option value="none">— Nessun filtro —</option>
+                    <option value="none" data-i18n="filter_db_none">— Nessun filtro —</option>
                     <optgroup label="Dual-band (Ha+OIII)">
                         <option value="dual|14|L-eXtreme">Optolong L-eXtreme (7+7 nm)</option>
                         <option value="dual|6|L-Ultimate">Optolong L-Ultimate (3+3 nm)</option>
@@ -3138,7 +3138,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                         <option value="dual|50|Askar C1 (Ha+OIII)">Askar ColourMagic C1 Ha+OIII (15+35 nm)</option>
                         <option value="dual|15|Askar D1 (Ha+OIII)">Askar ColourMagic D1 Ha+OIII (8.5+6.5 nm)</option>
                         <option value="dual|8|Askar E1 (Ha+OIII)">Askar ColourMagic E1 Ha+OIII (3.7+4 nm)</option>
-                        <option value="dual|14|Ha-OIII 7nm">Generico Dual-band 7nm</option>
+                        <option value="dual|14|Ha-OIII 7nm" data-i18n="filter_db_generic_dual" data-generic="1">Generico Dual-band 7nm</option>
                     </optgroup>
                     <optgroup label="Dual-band (OIII+SII)">
                         <option value="dual|14|L-Synergy">Optolong L-Synergy (7+7 nm)</option>
@@ -3149,7 +3149,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                         <option value="dual|50|Askar C2 (SII+OIII)">Askar ColourMagic C2 SII+OIII (15+35 nm)</option>
                         <option value="dual|15|Askar D2 (SII+OIII)">Askar ColourMagic D2 SII+OIII (8.5+6.5 nm)</option>
                         <option value="dual|8|Askar E2 (SII+OIII)">Askar ColourMagic E2 SII+OIII (4+3.7 nm)</option>
-                        <option value="dual|14|OIII+SII 7nm">Generico OIII+SII 7nm</option>
+                        <option value="dual|14|OIII+SII 7nm" data-i18n="filter_db_generic_oiiisii" data-generic="1">Generico OIII+SII 7nm</option>
                     </optgroup>
                     <optgroup label="Quad-band (Ha+OIII+SII+Hβ)">
                         <option value="quad|70|QuadBand">Altair QuadBand (35+35 nm)</option>
@@ -3259,7 +3259,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
             </h3>
             <div id="save-camera-info" style="font-size:0.85em; color:#6e7a8a; margin-bottom:16px; background:#1c2230; padding:10px 14px; border-radius:8px; border-left:3px solid #c49a3c;"></div>
             <input type="text" id="save-camera-name"
-                placeholder="Nome sensore (es. ASI2600MC)"
+                placeholder="Nome sensore (es. ASI2600MC)" data-i18n-placeholder="ph_cam_name"
                 style="width:100%; padding:10px; border-radius:8px; border:1px solid #555; background:#1a1a1a; color:#fff; font-size:1em; margin-bottom:14px; box-sizing:border-box;"
                 onkeydown="if(event.key==='Enter') confermaSalvaCamera()">
             <div style="display:flex; gap:10px;">
@@ -3292,7 +3292,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
             <label style="display:block; font-size:0.85em; color:#ccc; margin-bottom:6px;" data-i18n="save_tel_label">Nome telescopio / obiettivo:</label>
             <input type="text" id="save-telescope-name"
                 style="width:100%; background:#1c2230; border:1px solid #555; border-radius:8px; color:#c9d1d9; font-size:1em; padding:10px 12px; outline:none; box-sizing:border-box;"
-                placeholder="es. Mio Telescopio 8&quot;"
+                placeholder="es. Mio Telescopio 8&quot;" data-i18n-placeholder="ph_tel_name"
                 onkeydown="if(event.key==='Enter') confermaSalvaTelescopio()">
             <label style="display:block; font-size:0.85em; color:#ccc; margin-bottom:6px; margin-top:14px;" data-i18n="af_ota_type_lbl">Tipo telescopio:</label>
             <select id="save-telescope-ota-type"
@@ -4816,7 +4816,7 @@ function chiudiAvvisoPrevisione() {
             <div style="display:flex; flex-direction:column; gap:5px;" id="seeing-scale-list">
                 <!-- generato da JS -->
             </div>
-            <div style="margin-top:10px; font-size:9px; color:#3a4450; text-align:center;">Scala Antoniadi I–V · pattern di diffrazione simulati</div>
+            <div style="margin-top:10px; font-size:9px; color:#3a4450; text-align:center;" data-i18n="seeing_scale_note">Scala Antoniadi I–V · pattern di diffrazione simulati</div>
         </div>
     </div>
 <script src="js/night_popup.js"></script>

@@ -22,6 +22,10 @@
             document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
                 el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
             });
+            // Gestione data-i18n-title anche su elementi senza data-i18n (es. pulsanti con icona)
+            document.querySelectorAll('[data-i18n-title]').forEach(el => {
+                el.title = t(el.getAttribute('data-i18n-title'));
+            });
 
             ['it','en','es','zh'].forEach(lg => {
                 let guide = document.getElementById('guide-'+lg);
@@ -34,10 +38,13 @@
             if (targetSelezionato && document.getElementById('planning-view').style.display === 'block') {
                 document.getElementById('plan-target-name').innerText = getLocalizedName(targetSelezionato);
                 document.getElementById('stat-type').innerText = mapTypeTrans(targetSelezionato.type) || "--";
+                if (typeof formatDist === 'function') document.getElementById('stat-dist').innerText = formatDist(targetSelezionato.dist);
                 document.getElementById('target-description').innerText = getLocalizedText(targetSelezionato, 'desc');
                 document.getElementById('target-tips').innerText = getLocalizedText(targetSelezionato, 'tips');
             }
             if (typeof renderStepper === 'function') renderStepper();
+            if (typeof _aladinRitraduci === 'function') _aladinRitraduci();   // etichetta/avvisi del FOV
+            if (typeof aggiornaAI === 'function') aggiornaAI();               // Analisi Strategica nella nuova lingua
 }
 
 

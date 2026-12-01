@@ -198,7 +198,7 @@
             if (displayMag && displayMag !== "N/D" && !isNaN(parseFloat(displayMag))) { displayMag = parseFloat(displayMag).toFixed(1); } else { displayMag = "--"; }
             document.getElementById('stat-mag').innerText = displayMag;
             
-            document.getElementById('stat-dist').innerText = targetSelezionato.dist || "--";
+            document.getElementById('stat-dist').innerText = (typeof formatDist === 'function') ? formatDist(targetSelezionato.dist) : (targetSelezionato.dist || "--");
             document.getElementById('target-description').innerText = getLocalizedText(targetSelezionato, 'desc');
             
             // ── CONSIGLI TATTICI PER CATEGORIA ─────────────────────────────────
@@ -663,7 +663,7 @@
                 
                 totFovW = fW * mx - fW * (mx - 1) * overlap;
                 totFovH = fH * my - fH * (my - 1) * overlap;
-                document.getElementById('mosaic-fov-result').innerText = `Totale: ${totFovW.toFixed(2)}° x ${totFovH.toFixed(2)}°`;
+                document.getElementById('mosaic-fov-result').innerText = `${t('total')}: ${totFovW.toFixed(2)}° x ${totFovH.toFixed(2)}°`;
             }
 
             let maxFov = Math.max(totFovW, totFovH);
