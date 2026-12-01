@@ -3662,6 +3662,16 @@ i18n.it.fov_sky_retry      = "Riprova";
 i18n.en.fov_sky_retry      = "Retry";
 i18n.es.fov_sky_retry      = "Reintentar";
 i18n.zh.fov_sky_retry      = "重试";
+
+// ── Download: testi prima non tradotti ──
+i18n.it.export_other_formats = "Altri formati di esportazione";
+i18n.en.export_other_formats = "Other export formats";
+i18n.es.export_other_formats = "Otros formatos de exportación";
+i18n.zh.export_other_formats = "其他导出格式";
+i18n.it.nina_sync_label      = "(Sincronizzazione N.I.N.A.)";
+i18n.en.nina_sync_label      = "(N.I.N.A. sync)";
+i18n.es.nina_sync_label      = "(Sincronización N.I.N.A.)";
+i18n.zh.nina_sync_label      = "（N.I.N.A. 同步）";
 i18n.it.fov_sky_off_title  = "Sei offline";
 i18n.en.fov_sky_off_title  = "You are offline";
 i18n.es.fov_sky_off_title  = "Estás sin conexión";

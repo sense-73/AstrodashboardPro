@@ -103,7 +103,9 @@
         }
 
         // Avviso / etichetta nel riquadro FOV (fuori da #aladin-lite-div, che nasconde tutto tranne i canvas)
+        let _aladinUltimoAvviso = null;                            // ultimo avviso mostrato, per ritradurlo al cambio lingua
         function _aladinAvviso(tipo, fonte) {
+            _aladinUltimoAvviso = tipo ? { tipo: tipo, fonte: fonte } : null;
             let box = document.getElementById('fov-simulator-container');
             if (!box) return;
             let el = document.getElementById('fov-sky-notice');
@@ -129,6 +131,12 @@
                 b.onclick = () => { _aladinAvviso(null); _aladinCrea(); };
                 el.firstChild.appendChild(b);
             }
+        }
+
+        // Cambio lingua: riscrive l'avviso del FOV (se presente) nella lingua corrente
+        function _aladinRitraduci() {
+            if (_aladinUltimoAvviso && document.getElementById('fov-sky-notice'))
+                _aladinAvviso(_aladinUltimoAvviso.tipo, _aladinUltimoAvviso.fonte);
         }
 
         // Crea la mappa (stesse opzioni e stessi agganci di prima) quando libreria e immagini sono pronte
