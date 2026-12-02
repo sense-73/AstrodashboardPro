@@ -380,8 +380,13 @@
             html += '<div class="footer"><span>AstroDashboard PRO</span><span>'+_esc(tName)+'</span><span>'+_esc(now)+'</span></div>';
             html += '</div></body></html>';
 
-            var fname = (targetSelezionato.name||'target').replace(/[^a-zA-Z0-9_\-]/g,'_');
-            _downloadHTML(html, 'AstroDashboard_'+fname+'_report.html');
+            // 9.x: nome file ADP_<oggetto>_<data>_<sensore-filtri>_Report.html (filtri con pose > 0)
+            var _pre  = isPro ? 'pro-' : '';
+            var _luci = (isM ? ['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii'] : ['c-light']).filter(function(pid){
+                return (parseInt((document.getElementById(_pre+pid+'-count')||{}).value)||0) > 0
+                    && (parseInt((document.getElementById(_pre+pid+'-exp')||{}).value)||0) > 0;
+            });
+            _downloadHTML(html, adpNomeFileExport('Report', 'html', _luci, isM));
             adpAvvisoNomiStandard(fd.nomiStd, 'report');
         }
 
@@ -398,7 +403,7 @@
             var binN2   = binEl2 ? parseInt(binEl2.dataset.bin)||1 : 1;
 
             // Raccoglie dati notti
-            var nightsData = [], nomiStdMN = [];
+            var nightsData = [], nomiStdMN = [], _luciMN = [];   // 9.x: _luciMN = filtri usati in almeno una notte (nome file)
             for (var n=1; n<=contatoreNotti; n++) {
                 var oreEl = document.getElementById('ore-mn-'+n);
                 if (!oreEl) continue;
@@ -409,6 +414,7 @@
                     var count = parseInt(document.getElementById('count-mn-'+n+'-'+pid).value)||0;
                     var exp   = parseInt(document.getElementById('exp-mn-'+n+'-'+pid).value)||0;
                     if (count<=0) return;
+                    if (_luciMN.indexOf(pid) < 0) _luciMN.push(pid);
                     var _nf = _rptNomeFiltro(pid, '');
                     if (_nf.standard) nomiStdMN.push(_nf.nome);
                     filtri.push({name:_nf.nome, fc:_nf.fc, count:count, exp:exp, tot:count*exp});
@@ -580,8 +586,7 @@
             html += '<div class="footer"><span>AstroDashboard PRO</span><span>'+_esc(tName)+'</span><span>'+_esc(now2)+'</span></div>';
             html += '</div></body></html>';
 
-            var fname2 = (targetSelezionato.name||'target').replace(/[^a-zA-Z0-9_\-]/g,'_');
-            _downloadHTML(html, 'AstroDashboard_'+fname2+'_multinotte.html');
+            _downloadHTML(html, adpNomeFileExport('Multi-Report', 'html', _luciMN, isM));   // 9.x: ADP_<oggetto>_<data>_<sensore-filtri>_Multi-Report.html
             adpAvvisoNomiStandard(nomiStdMN, 'report');
         }        // ── CSS del report ────────────────────────────────────────
         function _css() {

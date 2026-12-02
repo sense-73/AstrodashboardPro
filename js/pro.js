@@ -1213,7 +1213,7 @@
             let url  = URL.createObjectURL(blob);
             let a    = document.createElement('a');
             a.href = url;
-            a.download = `AD_PRO_${targetSelezionato.name.replace(/\s+/g,'_')}.json`;
+            a.download = adpNomeFileExport('PRO', 'json', adpLuciConPose('pro-'));   // 9.x: es. ADP_M42_2026-12-05_MONO-LRGB_PRO.json
             document.body.appendChild(a); a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);

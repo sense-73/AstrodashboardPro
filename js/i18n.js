@@ -1718,6 +1718,32 @@ let lang = localStorage.getItem('ad_lang') || 'it';
         i18n.zh.cl_v90_mobile_title = "专为手机优化";
         i18n.zh.cl_v90_mobile_desc = "下拉菜单采用应用风格，支持搜索和大字体；☰ 菜单包含模式、语言和手册；界面更紧凑，旋转手机时图表自动适应。";
 
+        // ── Changelog v9.3 (02/12/2026) ─────────────────
+        i18n.it.cl_v93_ordine_title = "Ordine di acquisizione dei filtri";
+        i18n.it.cl_v93_ordine_desc = "Con una camera mono puoi scegliere l’ordine dei filtri trascinando le righe dalla maniglia ⠿, per esempio iniziare dallo zolfo. L’ordine vale per Smart, PRO e multinotte, per gli export N.I.N.A. e ASIAIR e per il report. Il pulsante ↺ ripristina l’ordine predefinito.";
+        i18n.en.cl_v93_ordine_title = "Filter acquisition order";
+        i18n.en.cl_v93_ordine_desc = "With a mono camera you can choose the filter order by dragging the rows by their ⠿ handle, for example starting with sulfur. The order applies to Smart, PRO and multi-night, to the N.I.N.A. and ASIAIR exports and to the report. The ↺ button restores the default order.";
+        i18n.es.cl_v93_ordine_title = "Orden de adquisición de los filtros";
+        i18n.es.cl_v93_ordine_desc = "Con una cámara mono puedes elegir el orden de los filtros arrastrando las filas por el asa ⠿, por ejemplo empezar por el azufre. El orden vale para Smart, PRO y multinoche, para las exportaciones N.I.N.A. y ASIAIR y para el informe. El botón ↺ restablece el orden predeterminado.";
+        i18n.zh.cl_v93_ordine_title = "滤镜拍摄顺序";
+        i18n.zh.cl_v93_ordine_desc = "使用黑白相机时，可拖动行左侧的 ⠿ 手柄来选择滤镜顺序，例如先拍硫（SII）。该顺序适用于 Smart、PRO 和多夜计划、N.I.N.A. 与 ASIAIR 导出以及报告。↺ 按钮可恢复默认顺序。";
+        i18n.it.cl_v93_nomifile_title = "Nomi dei file più chiari";
+        i18n.it.cl_v93_nomifile_desc = "I file esportati riportano oggetto, data della sessione, sensore con i filtri usati e modalità, per esempio ADP_M42_2026-12-05_MONO-LRGB_Smart.json. Vale per gli export N.I.N.A. e per i report.";
+        i18n.en.cl_v93_nomifile_title = "Clearer file names";
+        i18n.en.cl_v93_nomifile_desc = "Exported files now show the object, session date, sensor with the filters used and mode, for example ADP_M42_2026-12-05_MONO-LRGB_Smart.json. This applies to the N.I.N.A. exports and to the reports.";
+        i18n.es.cl_v93_nomifile_title = "Nombres de archivo más claros";
+        i18n.es.cl_v93_nomifile_desc = "Los archivos exportados indican objeto, fecha de la sesión, sensor con los filtros usados y modo, por ejemplo ADP_M42_2026-12-05_MONO-LRGB_Smart.json. Vale para las exportaciones N.I.N.A. y para los informes.";
+        i18n.zh.cl_v93_nomifile_title = "更清晰的文件名";
+        i18n.zh.cl_v93_nomifile_desc = "导出的文件名包含目标、拍摄日期、相机类型与所用滤镜以及模式，例如 ADP_M42_2026-12-05_MONO-LRGB_Smart.json。适用于 N.I.N.A. 导出和报告。";
+        i18n.it.cl_v93_fix_title = "Correzioni";
+        i18n.it.cl_v93_fix_desc = "Il gain impostato dalla camera resta valido quando selezioni un DSO. Nel riepilogo ASIAIR compaiono i nomi dei filtri.";
+        i18n.en.cl_v93_fix_title = "Fixes";
+        i18n.en.cl_v93_fix_desc = "The gain set from the camera is kept when you select a DSO. The ASIAIR summary now shows the filter names.";
+        i18n.es.cl_v93_fix_title = "Correcciones";
+        i18n.es.cl_v93_fix_desc = "La ganancia fijada por la cámara se mantiene al seleccionar un DSO. El resumen ASIAIR muestra los nombres de los filtros.";
+        i18n.zh.cl_v93_fix_title = "问题修复";
+        i18n.zh.cl_v93_fix_desc = "选择深空天体后，根据相机设置的增益会保持不变。ASIAIR 摘要现在显示滤镜名称。";
+
         // ── Changelog v9.2 (30/11/2026) ─────────────────
         i18n.it.cl_v92_smarttel_title = "Smart telescope";
         i18n.it.cl_v92_smarttel_desc = "Nel Setup trovi un nuovo gruppo con 17 smart telescope (ZWO Seestar, DWARFLAB, Vaonis, Unistellar, Celestron Origin). Scegliendone uno, l’app imposta il sensore integrato e blocca i valori, così FOV e Analisi Strategica usano sempre i dati corretti. Per valori diversi: «Crea personalizzato da questo modello».";
@@ -1948,10 +1974,10 @@ let lang = localStorage.getItem('ad_lang') || 'it';
         i18n.es.cl_v80_manual_desc = "Nueva sección 0 'Modo Básico y Avanzado' añadida en los 4 idiomas del manual integrado. Explica las diferencias entre los dos niveles y cómo cambiar entre ellos.";
         i18n.zh.cl_v80_manual_desc = "在集成手册的全部 4 种语言中新增第 0 节「基础模式与高级模式」，说明两个级别的区别以及如何在它们之间切换。";
 
-        i18n.it.cl_close_btn = "Inizia a usare v9.2 🚀";
-        i18n.en.cl_close_btn = "Start using v9.2 🚀";
-        i18n.es.cl_close_btn = "Empezar a usar v9.2 🚀";
-        i18n.zh.cl_close_btn = "开始使用 v9.2 🚀";
+        i18n.it.cl_close_btn = "Inizia a usare v9.3 🚀";
+        i18n.en.cl_close_btn = "Start using v9.3 🚀";
+        i18n.es.cl_close_btn = "Empezar a usar v9.3 🚀";
+        i18n.zh.cl_close_btn = "开始使用 v9.3 🚀";
 
         i18n.it.cl1_title           = "Database telescopi e sensori ampliato";
         i18n.en.cl1_title           = "Expanded telescope and sensor database";

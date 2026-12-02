@@ -153,6 +153,43 @@
             };
         }
 
+        // ── 9.x: nome dei file esportati (N.I.N.A. e report) ──────────────────
+        // Schema: ADP_<oggetto>_<AAAA-MM-GG>_<MONO-filtri | OSC-tipo>_<modo>.<ext>
+        // es. ADP_M42_2026-12-05_MONO-LRGBSHO_PRO.json
+        // - oggetto: sigla di catalogo senza spazi ("NGC 1499 - Nebulosa California" → NGC1499,
+        //   "Barnard 33 (Horsehead)" → Barnard33)
+        // - data: data di sessione impostata nell'app (getSessionDate)
+        // - mono: lettere dei filtri light esportati, ordine fisso L R G B S H O (Ha=H, OIII=O, SII=S)
+        // - OSC: tipo di filtro (BB = nessuno/broadband, LP, DualBand, QuadBand)
+        // idsLuci: id dei filtri light esportati; isMono opzionale (altrimenti dal selettore sensore).
+        function adpNomeFileExport(modo, ext, idsLuci, isMono) {
+            let nome = (typeof targetSelezionato !== 'undefined' && targetSelezionato && targetSelezionato.name) ? String(targetSelezionato.name) : '';
+            nome = nome.split(/\s+[-–—]\s+/)[0].replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, '').replace(/[^A-Za-z0-9+\-]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '') || 'Oggetto';
+            let d = getSessionDate();
+            let data = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            if (typeof isMono !== 'boolean') isMono = (document.getElementById('sensor-type') || {}).value === 'mono';
+            let sens;
+            if (isMono) {
+                const sigle = [['m-l', 'L'], ['m-r', 'R'], ['m-g', 'G'], ['m-b', 'B'], ['m-sii', 'S'], ['m-ha', 'H'], ['m-oiii', 'O']];
+                let lettere = sigle.filter(([id]) => (idsLuci || []).includes(id)).map(x => x[1]).join('');
+                sens = 'MONO' + (lettere ? '-' + lettere : '');
+            } else {
+                const tipi = { none: 'BB', lp: 'LP', dual: 'DualBand', quad: 'QuadBand' };
+                sens = 'OSC-' + (tipi[(document.getElementById('filter-osc-type') || {}).value] || 'BB');
+            }
+            return `ADP_${nome}_${data}_${sens}_${modo}.${ext}`;
+        }
+
+        // Id dei filtri light con pose ed esposizione > 0 in una griglia ('' = Smart, 'pro-' = PRO)
+        function adpLuciConPose(pre) {
+            let isM = (document.getElementById('sensor-type') || {}).value === 'mono';
+            return (isM ? framesMono : framesColor)
+                .filter(f => !f.id.includes('dark') && !f.id.includes('bias'))
+                .filter(f => (parseInt((document.getElementById(`${pre}${f.id}-count`) || {}).value) || 0) > 0
+                          && (parseInt((document.getElementById(`${pre}${f.id}-exp`)   || {}).value) || 0) > 0)
+                .map(f => f.id);
+        }
+
         // ══════════════════════════════════════════════════════════════
         // FUNZIONE PRINCIPALE — esportazione Smart NINA
         // ══════════════════════════════════════════════════════════════
@@ -400,7 +437,7 @@
             let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(ninaJSON, null, 2));
             let a = document.createElement('a');
             a.setAttribute("href", dataStr);
-            a.setAttribute("download", `AD_Seq_${targetSelezionato.name.replace(/\s+/g,'_')}.json`);
+            a.setAttribute("download", adpNomeFileExport('Smart', 'json', adpLuciConPose('')));   // 9.x: es. ADP_M42_2026-12-05_MONO-LRGB_Smart.json
             document.body.appendChild(a); a.click(); a.remove();
             adpAvvisoNomiStandard(_nomiStd, 'export');
         }
@@ -429,7 +466,7 @@
                 let binV  = parseInt((document.getElementById(`${prefix}-bin`)   || {}).value) || 1;
                 if (count > 0 && expV > 0) {
                     hasPoses = true;
-                    let label = f.label || f.id;
+                    let label = localStorage.getItem('nina_filter_' + f.id) || f.name;   // nome mostrato in griglia (prima: id interno, es. m-sii)
                     let gainStr = isNaN(gainV) ? '-' : String(gainV);
                     planRows += `\n  • ${label}: ${count}× ${expV}s  gain ${gainStr}  BIN${binV}×${binV}`;
                 }
