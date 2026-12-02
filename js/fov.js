@@ -102,6 +102,21 @@
             return _aladinPronto;
         }
 
+        // Link Wikipedia nella lingua dell'app (audit traduzioni 02/12/2026).
+        // Italiano, o link non di it.wikipedia: link del database invariato. Altrimenti ricerca nella Wikipedia
+        // della lingua: Messier → "Messier N" (EN/ES) o nome cinese (ZH); nomi senza numeri → nome comune nella
+        // lingua; altre sigle → sigla fino all'eventuale "/" ("NGC 869/884" → "NGC 869").
+        function _adpWikiLink(obj) {
+            let link = obj && obj.link;
+            if (!link || lang === 'it' || !/^https:\/\/it\.wikipedia\.org\//.test(link)) return link;
+            let name = String(obj.name || '').trim(), term;
+            let mM = name.match(/^M\s*(\d+)$/i);
+            if (!/\d/.test(name)) term = obj[lang] || obj.en || name;
+            else if (mM) term = (lang === 'zh') ? (obj.zh || name) : 'Messier ' + mM[1];
+            else term = name.split('/')[0].trim();
+            return `https://${lang}.wikipedia.org/w/index.php?search=${encodeURIComponent(term)}`;
+        }
+
         // Avviso / etichetta nel riquadro FOV (fuori da #aladin-lite-div, che nasconde tutto tranne i canvas)
         let _aladinUltimoAvviso = null;                            // ultimo avviso mostrato, per ritradurlo al cambio lingua
         function _aladinAvviso(tipo, fonte) {
@@ -296,7 +311,7 @@
                 }
             }
             document.getElementById('target-tips').innerText = rawTips;
-            let wl = document.getElementById('target-wiki'); if(targetSelezionato.link) { wl.href = targetSelezionato.link; wl.style.display = 'inline-block'; } else wl.style.display = 'none';
+            let wl = document.getElementById('target-wiki'); if(targetSelezionato.link) { wl.href = _adpWikiLink(targetSelezionato); wl.style.display = 'inline-block'; } else wl.style.display = 'none';
             
             // CALCOLO ASTRONOMICO E REGOLA DEI 30 GRADI
             let dOggi = getSessionDate();

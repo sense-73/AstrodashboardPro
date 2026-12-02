@@ -89,7 +89,7 @@ const dsoDatabase = [
         tips_it: "Spesso fotografata insieme a M42. Posa più lunga rispetto al nucleo di M42 per non sovraesporla. Ottima con filtro Ha.", tips_en: "Often photographed alongside M42. Longer exposure than the M42 core to avoid overexposure. Excellent with Ha filter.", tips_es: "A menudo fotografiada junto a M42. Mayor exposición que el núcleo de M42. Excelente con filtro Ha.", tips_zh: "经常与M42一起拍摄。曝光时间比M42核心长。Ha滤镜效果出色。"
     },
     { 
-        id: "m45", name: "M45", size: 110, icon: "✨", ra: 3.78, dec: 24.11, type: "Ammasso Aperto", mag: "+1.6", dist: "444 a.l.", link: "https://it.wikipedia.org/wiki/Pleiadi", hdr: 20,
+        id: "m45", name: "M45", size: 110, icon: "✨", ra: 3.78, dec: 24.11, type: "Ammasso Aperto", mag: "+1.6", dist: "444 a.l.", link: "https://it.wikipedia.org/wiki/Pleiadi_(astronomia)", hdr: 20,
         it: "Le Pleiadi", en: "Pleiades Cluster", es: "Pléyades", zh: "昴星团",
         desc_it: "Magnifico ammasso aperto circondato da polvere interstellare a riflessione azzurra.", desc_en: "Magnificent open cluster surrounded by blue reflection interstellar dust.", desc_es: "Magnífico cúmulo abierto rodeado de polvo interestelar de reflexión azul.", desc_zh: "壮丽的疏散星团，被蓝色的星际反射尘埃包围。",
         tips_it: "Nebulosa a riflessione: NON usare filtri a banda stretta. Usa solo filtri L-RGB sotto cieli molto bui.", tips_en: "Reflection nebula: DO NOT use narrowband filters. Use only L-RGB under very dark skies.", tips_es: "Nebulosa de reflexión: NO uses filtros de banda estrecha. Usa solo L-RGB bajo cielos muy oscuros.", tips_zh: "反射星云：千万不要使用窄带滤镜。仅在非常黑暗的天空下使用 L-RGB 滤镜。"
@@ -462,7 +462,7 @@ const dsoDatabase = [
         tips_it: "Molto luminosa nell'OIII. Pose brevi con alta focale. Considera HDR per nucleo e anelli.", tips_en: "Very bright in OIII. Short exposures at high focal length. Consider HDR for core and rings.", tips_es: "Muy brillante en OIII. Exposiciones cortas con alta focal. Considera HDR para núcleo y anillos.", tips_zh: "在OIII通道中非常明亮。高焦距短曝光。考虑对核心和环状结构进行HDR合成。"
     },
     {
-        id: "m76", name: "M76", size: 2.7, icon: "🎭", ra: 1.70, dec: 51.58, type: "Nebulosa Planetaria", mag: "+10.1", dist: "3.400 a.l.", link: "https://it.wikipedia.org/wiki/M76",
+        id: "m76", name: "M76", size: 2.7, icon: "🎭", ra: 1.70, dec: 51.58, type: "Nebulosa Planetaria", mag: "+10.1", dist: "3.400 a.l.", link: "https://it.wikipedia.org/wiki/M76_(astronomia)",
         it: "Piccolo Manubrio", en: "Little Dumbbell Nebula", es: "Pequeña Nebulosa Haltera", zh: "小哑铃星云",
         desc_it: "Piccola nebulosa planetaria in Perseo, simile alla M27 ma molto più piccola e tenue.", desc_en: "Small planetary nebula in Perseus, similar to M27 but much smaller and fainter.", desc_es: "Pequeña nebulosa planetaria en Perseo, similar a M27 pero mucho más pequeña y tenue.", desc_zh: "英仙座小型行星状星云，与M27相似但体积更小、亮度更低。",
         tips_it: "Necessita di alta focale (>1000mm). Segnale OIII molto buono. Pose medie 120-300s.", tips_en: "Needs long focal length (>1000mm). Very good OIII signal. Medium exposures 120-300s.", tips_es: "Necesita larga focal (>1000mm). Señal OIII muy buena. Posados medianos 120-300s.", tips_zh: "需要长焦距(>1000mm)。OIII信号非常好。建议中等曝光120-300秒。"
@@ -477,13 +477,13 @@ const dsoDatabase = [
         tips_it: "Inquadra M65+M66+NGC3628 insieme per il 'Tripletto del Leone' completo. Focale media 500-800mm.", tips_en: "Frame M65+M66+NGC3628 together for the complete 'Leo Triplet'. Medium focal length 500-800mm.", tips_es: "Encuadra M65+M66+NGC3628 juntas para el 'Trío de Leo' completo. Focal media 500-800mm.", tips_zh: "将M65+M66+NGC3628一起入镜，拍摄完整狮子座三重奏。建议中焦距500-800mm。"
     },
     {
-        id: "m65", name: "M65", size: 8, icon: "🌀", ra: 11.31, dec: 13.09, type: "Galassia a Spirale", mag: "+9.3", dist: "35 Milioni a.l.", link: "https://it.wikipedia.org/wiki/M65",
+        id: "m65", name: "M65", size: 8, icon: "🌀", ra: 11.31, dec: 13.09, type: "Galassia a Spirale", mag: "+9.3", dist: "35 Milioni a.l.", link: "https://it.wikipedia.org/wiki/M65_(astronomia)",
         it: "M65 (Tripletto del Leone)", en: "M65 (Leo Triplet)", es: "M65 (Trío de Leo)", zh: "M65(狮子座三重奏)",
         desc_it: "Galassia a spirale nel Leone, parte del Tripletto del Leone con M66 e NGC 3628.", desc_en: "Spiral galaxy in Leo, part of the Leo Triplet with M66 and NGC 3628.", desc_es: "Galaxia espiral en Leo, parte del Trío de Leo con M66 y NGC 3628.", desc_zh: "狮子座螺旋星系，是与M66和NGC 3628组成的狮子座三重奏成员。",
         tips_it: "Abbinala sempre a M66 e NGC 3628 per catturare l'intero tripletto. Focale 500-800mm.", tips_en: "Always pair with M66 and NGC 3628 to capture the full triplet. Focal 500-800mm.", tips_es: "Siempre combínala con M66 y NGC 3628 para capturar el trío completo. Focal 500-800mm.", tips_zh: "始终与M66和NGC 3628搭配，拍摄完整的三重奏。建议焦距500-800mm。"
     },
     {
-        id: "m66", name: "M66", size: 9, icon: "🌀", ra: 11.34, dec: 12.99, type: "Galassia a Spirale", mag: "+8.9", dist: "36 Milioni a.l.", link: "https://it.wikipedia.org/wiki/M66",
+        id: "m66", name: "M66", size: 9, icon: "🌀", ra: 11.34, dec: 12.99, type: "Galassia a Spirale", mag: "+8.9", dist: "36 Milioni a.l.", link: "https://it.wikipedia.org/wiki/M66_(astronomia)",
         it: "M66 (Tripletto del Leone)", en: "M66 (Leo Triplet)", es: "M66 (Trío de Leo)", zh: "M66(狮子座三重奏)",
         desc_it: "La più luminosa del Tripletto del Leone, con bracci a spirale distorte per interazione gravitazionale.", desc_en: "The brightest of the Leo Triplet, with spiral arms distorted by gravitational interaction.", desc_es: "La más brillante del Trío de Leo, con brazos espirales distorsionados por interacción gravitacional.", desc_zh: "狮子座三重奏中最亮的成员，螺旋臂因引力相互作用而产生扭曲。",
         tips_it: "La più facile del tripletto. La distorsione dei bracci a spirale è spettacolare in L-RGB.", tips_en: "The easiest of the triplet. The distorted spiral arms are spectacular in L-RGB.", tips_es: "La más fácil del trío. Los brazos en espiral distorsionados son espectaculares en L-RGB.", tips_zh: "三重奏中最易拍摄的成员。扭曲的螺旋臂在L-RGB模式下非常壮观。"
@@ -561,7 +561,7 @@ const dsoDatabase = [
         tips_it: "Vicino a M7, ottimo con focali corte (200-400mm) per catturarli insieme nel ricco campo della Via Lattea.", tips_en: "Near M7, great with short focal lengths (200-400mm) to capture both in the rich Milky Way field.", tips_es: "Cercano a M7, genial con focales cortas (200-400mm) para capturarlos juntos en la Vía Láctea.", tips_zh: "靠近M7，适合短焦距(200-400mm)在丰富的银河背景中同时拍摄两者。"
     },
     {
-        id: "m7", name: "M7", size: 80, icon: "✨", ra: 17.90, dec: -34.81, type: "Ammasso Aperto", mag: "+3.3", dist: "980 a.l.", link: "https://it.wikipedia.org/wiki/M7",
+        id: "m7", name: "M7", size: 80, icon: "✨", ra: 17.90, dec: -34.81, type: "Ammasso Aperto", mag: "+3.3", dist: "980 a.l.", link: "https://it.wikipedia.org/wiki/M7_(astronomia)",
         it: "M7 (Ammasso di Tolomeo)", en: "M7 (Ptolemy Cluster)", es: "M7 (Cúmulo de Ptolomeo)", zh: "M7(托勒密星团)",
         desc_it: "Uno degli ammassi aperti più vicini e vistosi, nello Scorpione. Visibile ad occhio nudo.", desc_en: "One of the nearest and most prominent open clusters, in Scorpius. Visible to the naked eye.", desc_es: "Uno de los cúmulos abiertos más cercanos y vistosos, en Escorpión. Visible a simple vista.", desc_zh: "天蝎座最近、最显著的疏散星团之一，肉眼可见。",
         tips_it: "Enormemente grande (1.3°): usa solo grandangolari o teleobiettivi corti (85-200mm).", tips_en: "Very large (1.3°): use only wide-angle or short telephoto lenses (85-200mm).", tips_es: "Muy grande (1.3°): usa solo gran angular o teleobjetivos cortos (85-200mm).", tips_zh: "体积极大(1.3度)：只能使用广角或短焦距镜头(85-200mm)拍摄。"

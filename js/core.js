@@ -39,6 +39,7 @@
                 document.getElementById('plan-target-name').innerText = getLocalizedName(targetSelezionato);
                 document.getElementById('stat-type').innerText = mapTypeTrans(targetSelezionato.type) || "--";
                 if (typeof formatDist === 'function') document.getElementById('stat-dist').innerText = formatDist(targetSelezionato.dist);
+                if (typeof _adpWikiLink === 'function' && targetSelezionato.link) { let _wl = document.getElementById('target-wiki'); if (_wl) _wl.href = _adpWikiLink(targetSelezionato); }
                 document.getElementById('target-description').innerText = getLocalizedText(targetSelezionato, 'desc');
                 document.getElementById('target-tips').innerText = getLocalizedText(targetSelezionato, 'tips');
             }
