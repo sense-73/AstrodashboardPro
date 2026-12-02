@@ -452,11 +452,16 @@ function toggleLock(id) {
             header.id = 'smart-grid-header';
             header.className = 'adp-grid-head';
             header.style.cssText = 'display:grid; grid-template-columns: 2fr 0.7fr 0.9fr 0.7fr 0.7fr 0.7fr 1fr 0.9fr; gap:4px; font-size:0.75em; color:#aaa; text-align:center; border-bottom:1px solid #444; padding-bottom:5px; margin-bottom:6px;';
-            header.innerHTML = `<div style="text-align:left;">${t('tbl_col_filter')}</div><div>${t('tbl_col_pose')}</div><div>${t('tbl_col_secs')}</div>`
+            // 9.x: con il mono, accanto a "Filtro" il pulsante ↺ ripristina l'ordine predefinito dei filtri
+            let _rstOrdine = isM
+                ? ` <span class="adp-ordine-reset" onclick="adpRipristinaOrdineGriglie()" title="${_adpTxt('ordine_filtri_reset', 'Ripristina ordine predefinito')}" style="cursor:pointer;color:#888;margin-left:6px;user-select:none;">↺</span>`
+                : '';
+            header.innerHTML = `<div style="text-align:left;">${t('tbl_col_filter')}${_rstOrdine}</div><div>${t('tbl_col_pose')}</div><div>${t('tbl_col_secs')}</div>`
                 + `<div>${t('tbl_col_gain')}</div><div>${t('tbl_col_offset')}</div><div>${t('tbl_col_bin')}</div><div>${t('tbl_col_dither')}</div><div style="text-align:right;">${t('tbl_col_total')} <span onmouseenter="mostraTooltip(this,'overhead_col_tip')" onmouseleave="nascondiTooltip()" style="color:#888;cursor:help;display:inline-flex;align-items:center;vertical-align:middle;"><svg width='13' height='13' style='vertical-align:middle'><use href='#i-settings'/></svg></span></div>`;
             c.appendChild(header);
 
-            (isM ? framesMono : framesColor).forEach(f => {
+            // 9.x: righe nell'ordine di acquisizione scelto dall'utente (dark e bias in fondo)
+            adpFiltriOrdinati(isM ? framesMono : framesColor).forEach(f => {
                 let isL  = !f.id.includes('dark') && !f.id.includes('bias');
                 let isDk = f.id.includes('dark');
                 let isBs = f.id.includes('bias');
@@ -468,8 +473,13 @@ function toggleLock(id) {
 
                 // Checkbox + nome filtro
                 let savedLabelName = localStorage.getItem('nina_filter_' + f.id) || f.name;
+                // 9.x: maniglia ⠿ per trascinare la riga (solo light mono); dark e bias restano fermi
+                let grip = (isL && isM)
+                    ? `<span class="adp-grip" title="${_adpTxt('ordine_filtri_trascina', 'Trascina per cambiare l\'ordine di acquisizione')}" style="cursor:grab;touch-action:none;user-select:none;color:#777;font-size:1.15em;line-height:1;padding:0 2px;">⠿</span>`
+                    : '';
+                if (isL && isM) r.dataset.adpFid = f.id;
                 let nameCell = isL
-                    ? `<div style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="${f.id}-check" checked style="transform:scale(1.2);cursor:pointer;" onchange="calcolaTempi()"><label id="${f.id}-label" style="color:#fff;font-weight:bold;font-size:0.9em;cursor:pointer;" onclick="document.getElementById('${f.id}-check').click()">${savedLabelName}</label></div>`
+                    ? `<div style="display:flex;align-items:center;gap:6px;">${grip}<input type="checkbox" id="${f.id}-check" checked style="transform:scale(1.2);cursor:pointer;" onchange="calcolaTempi()"><label id="${f.id}-label" style="color:#fff;font-weight:bold;font-size:0.9em;cursor:pointer;" onclick="document.getElementById('${f.id}-check').click()">${savedLabelName}</label></div>`
                     : `<div style="display:flex;align-items:center;gap:6px;"><span style="display:inline-block;width:18px;"></span><label id="${f.id}-label" style="color:#aaa;font-size:0.9em;">${savedLabelName}</label></div>`;
 
                 // Cella pose: con lucchetto per i Light, plain per Dark/Bias
@@ -526,6 +536,7 @@ function toggleLock(id) {
                     let hdrR = document.createElement('div');
                     hdrR.id = `${f.id}-hdr-row`;
                     hdrR.dataset.smartHdrRow = '1';
+                    hdrR.dataset.adpSegue = f.id;        // 9.x: si sposta insieme alla riga del suo filtro
                     hdrR.style.cssText = 'display:none; grid-template-columns: 2fr 0.7fr 0.9fr 0.7fr 0.7fr 0.7fr 1fr 0.9fr; gap:4px; align-items:center; background:#1a0d2e; padding:5px 6px 5px 24px; border-radius:5px; border-left:3px solid #7c4dff; margin-bottom:6px; margin-top:-2px;';
                     hdrR.className = 'adp-row adp-row-hdr';
                     hdrR.innerHTML =
@@ -575,6 +586,102 @@ function toggleLock(id) {
             });
             if (typeof _adpSincronizzaGainCalibrazione === 'function') _adpSincronizzaGainCalibrazione('');
         }
+
+        // ── 9.x: ordine di acquisizione dei filtri — trascinamento delle righe light ──
+        // Righe light trascinabili: attributo data-adp-fid (id filtro senza 'pro-').
+        // Righe che seguono il loro filtro (HDR): data-adp-segue. Dark e bias non hanno
+        // attributi e restano in fondo. Pointer events: stesso codice per mouse e touch.
+        // L'ordine è salvato in globals.js (adpSalvaOrdineFiltri) e vale per tutte le griglie.
+        const _ADP_GRIGLIE_ORDINE = ['frames-container', 'pro-sequence-grid'];
+
+        function _adpTxt(key, fb) {
+            const s = (typeof t === 'function') ? t(key) : key;
+            return (s && s !== key) ? s : fb;
+        }
+
+        function _adpBlocco(c, r) {
+            return [r].concat([...c.querySelectorAll(`:scope > [data-adp-segue="${r.dataset.adpFid}"]`)]);
+        }
+
+        // Riordina le righe già presenti secondo l'ordine salvato, senza ridisegnare la
+        // griglia: i valori scritti nei campi restano.
+        function _adpRiordinaGriglia(c) {
+            if (!c) return;
+            const righe = [...c.querySelectorAll(':scope > [data-adp-fid]')];
+            if (righe.length < 2) return;
+            const ultimo = _adpBlocco(c, righe[righe.length - 1]);
+            const dopo = ultimo[ultimo.length - 1].nextElementSibling;     // prima riga dopo i light (dark) o null
+            const presenti = framesMono.map(f => f.id).filter(id => righe.some(r => r.dataset.adpFid === id));   // ordine predefinito
+            adpFiltriOrdinati(presenti).forEach(fid => {
+                const r = righe.find(x => x.dataset.adpFid === fid);
+                _adpBlocco(c, r).forEach(el => c.insertBefore(el, dopo));
+            });
+        }
+
+        function adpRipristinaOrdineGriglie() {
+            adpRipristinaOrdineFiltri();
+            _ADP_GRIGLIE_ORDINE.forEach(id => _adpRiordinaGriglia(document.getElementById(id)));
+        }
+
+        (function _adpTrascinaFiltri() {
+            let st = null;
+
+            function fine(e) {
+                if (!st || (e && e.pointerId !== st.id)) return;
+                const { c, r, g, blocco } = st;
+                st = null;
+                blocco.forEach(el => { el.style.transform = ''; el.style.position = ''; el.style.zIndex = ''; el.style.boxShadow = ''; });
+                r.style.outline = '';
+                g.style.cursor = 'grab';
+                adpSalvaOrdineFiltri([...c.querySelectorAll(':scope > [data-adp-fid]')].map(x => x.dataset.adpFid));
+                _ADP_GRIGLIE_ORDINE.forEach(id => {                       // l'altra griglia (Smart/PRO) si allinea
+                    const altra = document.getElementById(id);
+                    if (altra && altra !== c) _adpRiordinaGriglia(altra);
+                });
+            }
+
+            document.addEventListener('pointerdown', e => {
+                const g = e.target.closest ? e.target.closest('.adp-grip') : null;
+                if (!g || st) return;
+                const r = g.closest('[data-adp-fid]');
+                if (!r || !r.parentElement) return;
+                e.preventDefault();
+                const c = r.parentElement;
+                const blocco = _adpBlocco(c, r);
+                st = { c, r, g, blocco, id: e.pointerId, y0: e.clientY, top0: r.getBoundingClientRect().top };
+                blocco.forEach(el => { el.style.position = 'relative'; el.style.zIndex = '20'; el.style.boxShadow = '0 4px 14px rgba(0,0,0,0.6)'; });
+                r.style.outline = '1px solid #c49a3c';
+                g.style.cursor = 'grabbing';
+                try { g.setPointerCapture(e.pointerId); } catch (_) {}
+            });
+
+            document.addEventListener('pointermove', e => {
+                if (!st || e.pointerId !== st.id) return;
+                e.preventDefault();
+                const { c, r, blocco } = st;
+                const altri = [...c.querySelectorAll(':scope > [data-adp-fid]')].filter(x => x !== r);
+                if (!altri.length) return;
+                // Nuova posizione: prima della prima riga light il cui centro è sotto il puntatore
+                let prima = null;
+                for (const a of altri) {
+                    const rc = a.getBoundingClientRect();
+                    if (e.clientY < rc.top + rc.height / 2) { prima = a; break; }
+                }
+                if (!prima) {                                             // in fondo ai light, prima dei dark
+                    const bu = _adpBlocco(c, altri[altri.length - 1]);
+                    prima = bu[bu.length - 1].nextElementSibling;
+                }
+                if (!blocco.includes(prima) && prima !== blocco[blocco.length - 1].nextElementSibling)
+                    blocco.forEach(el => c.insertBefore(el, prima));
+                // Il blocco segue il puntatore rispetto alla sua nuova posizione naturale
+                blocco.forEach(el => { el.style.transform = ''; });
+                const dy = st.top0 + (e.clientY - st.y0) - r.getBoundingClientRect().top;
+                blocco.forEach(el => { el.style.transform = `translateY(${dy}px)`; });
+            });
+
+            document.addEventListener('pointerup', fine);
+            document.addEventListener('pointercancel', fine);
+        })();
 
         function sincronizzaDarkExp() {
             let isM = document.getElementById('sensor-type').value === 'mono';

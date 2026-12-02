@@ -163,7 +163,7 @@
 
             // ── Leggo impostazioni UI ─────────────────────────────────
             let isMono    = document.getElementById('sensor-type').value === 'mono';
-            let frameList = isMono ? framesMono : framesColor;
+            let frameList = adpFiltriOrdinati(isMono ? framesMono : framesColor);   // 9.x: ordine di acquisizione scelto (dark e bias in fondo)
 
             let _tS = document.getElementById('time-start') ? document.getElementById('time-start').value : '';
             let _tE = document.getElementById('time-end')   ? document.getElementById('time-end').value   : '';
@@ -419,7 +419,7 @@
             let csvRow   = `${safeName}, ${raStr}, ${decStr}`;
             let isPro     = document.getElementById('mode-pro-section') && document.getElementById('mode-pro-section').style.display !== 'none';
             let isMono    = isPro ? document.getElementById('pro-sensor-type').value === 'mono' : document.getElementById('sensor-type').value === 'mono';
-            let frameList = isMono ? framesMono : framesColor;
+            let frameList = adpFiltriOrdinati(isMono ? framesMono : framesColor);   // 9.x: ordine di acquisizione scelto
             let planRows  = ''; let hasPoses = false;
             frameList.forEach(f => {
                 let prefix = isPro ? `pro-${f.id}` : f.id;
@@ -461,7 +461,7 @@
             });
             if (!hasPoses) { mostraAvviso(t("alert_no_frames"), "warn"); return; }
             if (isMono) {
-                let filterList = framesMono.filter(f => !f.id.includes('dark') && !f.id.includes('bias'));
+                let filterList = adpFiltriOrdinati(framesMono).filter(f => !f.id.includes('dark') && !f.id.includes('bias'));   // 9.x: avviso nell'ordine scelto
                 let missingNames = filterList.filter(f => {
                     let count = parseInt((document.getElementById(`${f.id}-count`)||{}).value)||0;
                     let exp   = parseInt((document.getElementById(`${f.id}-exp`)||{}).value)||0;

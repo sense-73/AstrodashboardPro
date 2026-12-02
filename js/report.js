@@ -131,7 +131,7 @@
         // ── Legge filtri dal DOM ──────────────────────────────────────
         function _leggiFiltrirRows(isPro, isM) {
             window._hdrNotePresent = false; // reset prima di leggere
-            var possibili = isM ? ['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii'] : ['c-light'];
+            var possibili = isM ? adpFiltriOrdinati(['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii']) : ['c-light'];   // 9.x: ordine di acquisizione scelto
             var rows=[], totalSecs=0, totalFrames=0, nomiStd=[];
             possibili.forEach(function(pid){
                 var countEl, expEl, gainVal, offsetVal, binVal;
@@ -392,7 +392,7 @@
             if (!targetSelezionato) { mostraAvviso(_t('rpt_alert_no_target'), 'warn'); return; }
 
             var isM = document.getElementById('sensor-type').value === 'mono';
-            var possibili = isM ? ['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii'] : ['c-light'];
+            var possibili = isM ? adpFiltriOrdinati(['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii']) : ['c-light'];   // 9.x: ordine di acquisizione scelto
             var binEl2 = document.querySelector('.bin-btn.bin-active');
             var binSel2 = binEl2 ? binEl2.dataset.bin+'×'+binEl2.dataset.bin : '1×1';
             var binN2   = binEl2 ? parseInt(binEl2.dataset.bin)||1 : 1;

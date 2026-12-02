@@ -164,7 +164,9 @@ function aggiungiNotte() {
             let tS_def = document.getElementById('time-start').value || "21:00";
             let tE_def = document.getElementById('time-end').value || "05:00";
             
-            let filtri = isM ? ['L', 'R', 'G', 'B', 'Ha', 'OIII', 'SII'] : ['Light'];
+            // 9.x: righe nell'ordine di acquisizione scelto (stesso ordine di Smart e PRO)
+            let _mnSigla = { 'm-l': 'L', 'm-r': 'R', 'm-g': 'G', 'm-b': 'B', 'm-ha': 'Ha', 'm-oiii': 'OIII', 'm-sii': 'SII' };
+            let filtri = isM ? adpFiltriOrdinati(Object.keys(_mnSigla)).map(id => _mnSigla[id]) : ['Light'];
             let grigliaFiltri = `<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">`;
             
             filtri.forEach(f => {
@@ -204,7 +206,7 @@ function aggiungiNotte() {
             grigliaFiltri += `</div>`;
 
             // ── Righe HDR (se attive) ──────────────────────────────────────
-            let hdrFiltri = isM ? ['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii'] : ['c-light'];
+            let hdrFiltri = isM ? adpFiltriOrdinati(['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii']) : ['c-light'];   // 9.x: ordine di acquisizione scelto
             let hasHdr = false;
             hdrFiltri.forEach(hdrId => {
                 // Smart: row visible? PRO: hdrActive !== '0'?
@@ -445,7 +447,7 @@ function aggiungiNotte() {
                 ? document.getElementById('pro-sensor-type').value === 'mono'
                 : document.getElementById('sensor-type').value === 'mono';
 
-            let possibili = isMono ? ['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii'] : ['c-light'];
+            let possibili = isMono ? adpFiltriOrdinati(['m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii']) : ['c-light'];   // 9.x: export nell'ordine di acquisizione scelto
             let esposizioni = [];
             let _nomiStdMn = []; // filtri esportati senza nome assegnato (avviso finale)
             // Regola unica dei nomi filtro (adpNomeFiltro / adpNomeFiltroOsc, smart.js); null = nessun cambio filtro
@@ -617,7 +619,7 @@ function aggiungiNotte() {
         function apriReport() {
             if (!targetSelezionato) { alert(t("alert_planetarium")); return; }
             let isM = document.getElementById('sensor-type').value === 'mono';
-            let frameList = isM ? framesMono : framesColor;
+            let frameList = adpFiltriOrdinati(isM ? framesMono : framesColor);   // 9.x: ordine di acquisizione scelto
             
             let mx = parseInt(document.getElementById('mosaic-x').value) || 1;
             let my = parseInt(document.getElementById('mosaic-y').value) || 1;

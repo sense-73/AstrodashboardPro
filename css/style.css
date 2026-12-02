@@ -674,6 +674,15 @@
     /* Intestazioni colonne non più necessarie */
     .adp-grid-head,
     div:has(+ #frames-container) { display: none !important; }
+    /* 9.x: con il mono resta visibile solo "Filtro ↺" (ripristino dell'ordine dei filtri) */
+    .adp-grid-head:has(.adp-ordine-reset) {
+        display: flex !important;
+        align-items: center;
+        border-bottom: none !important;
+        padding: 0 0 6px 4px !important;
+    }
+    .adp-grid-head:has(.adp-ordine-reset) > div:not(:first-child) { display: none !important; }
+    .adp-ordine-reset { font-size: 1.3em; padding: 4px 10px; }
     /* Avviso "ruota il telefono" non più necessario */
     #rotate-hint, #rotate-hint-pro { display: none !important; }
 

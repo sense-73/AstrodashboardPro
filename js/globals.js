@@ -210,6 +210,48 @@ const framesMono = [
     { id: "m-bias", name: "Bias",     class: "f-bias", dC: 0, dE: 0,  dG: 0 }
 ];
 
+// ── 9.x: ordine di acquisizione dei filtri light scelto dall'utente ─────
+// L'utente trascina le righe light (mono) nella Sequenza; l'ordine è unico per
+// Smart, PRO, Multi-notte, export e report. Salvato in localStorage come
+// 'ad_ordine_filtri' (es. "m-sii,m-l,m-r,m-g,m-b,m-ha,m-oiii"), quindi entra
+// anche nei profili. Dark e bias restano sempre in fondo, nell'ordine originale.
+// I calcoli dei tempi non dipendono dall'ordine (pesi per filtro): cambia solo
+// la sequenza di righe ed export. framesMono/framesColor restano invariati.
+const AD_ORDINE_FILTRI_KEY = 'ordine_filtri';
+
+function adpOrdineFiltri() {
+    const raw = adLoad(AD_ORDINE_FILTRI_KEY);
+    return raw ? raw.split(',').filter(Boolean) : [];
+}
+
+// Restituisce una copia della lista nell'ordine scelto. Accetta oggetti filtro
+// (framesMono/framesColor) o id stringa (es. ['m-l','m-r',...]). Gli elementi non
+// presenti nell'ordine salvato mantengono la posizione predefinita relativa.
+function adpFiltriOrdinati(list) {
+    const ord = adpOrdineFiltri();
+    const idOf = x => (typeof x === 'string' ? x : x.id);
+    const isCal = x => { const id = idOf(x); return id.includes('dark') || id.includes('bias'); };
+    const luci = list.filter(x => !isCal(x));
+    const cal  = list.filter(isCal);
+    if (ord.length) {
+        const base = luci.slice();   // posizioni predefinite, lette prima dell'ordinamento
+        const pos = x => { const i = ord.indexOf(idOf(x)); return i < 0 ? ord.length + base.indexOf(x) : i; };
+        luci.sort((a, b) => pos(a) - pos(b));
+    }
+    return luci.concat(cal);
+}
+
+// ids: id dei filtri light nel nuovo ordine (senza prefisso 'pro-').
+function adpSalvaOrdineFiltri(ids) {
+    const validi = framesMono.filter(f => !f.id.includes('dark') && !f.id.includes('bias')).map(f => f.id);
+    const ord = ids.filter(id => validi.includes(id));
+    adSave(AD_ORDINE_FILTRI_KEY, ord.join(','));
+}
+
+function adpRipristinaOrdineFiltri() {
+    try { localStorage.removeItem('ad_' + AD_ORDINE_FILTRI_KEY); } catch (e) {}
+}
+
 // ── Database VIP target (usato da smart.js) ────────────────────
 const dsoVIP = {
     "M31":  { hours: 4,  tips: "Nucleo estremo. Fai esposizioni miste (es. 30s e 180s) per salvare il centro con un HDR." },
@@ -456,7 +498,7 @@ function caricaPreferenze() {
         AD_SMART_FIELDS.forEach(f => adLoadEl(`${fid}-${f}`));
     });
     AD_KEYS_SMART_HDR.forEach(fid => {
-        AD_HDR_FIELDS.forEach(f => adLoadEl(`${fid}-hdr-${f}`));
+        AD_HDR_FIELDS.forEach(f => adLoadEl(`${fid}-${f}`));   // fid include già '-hdr' (es. c-light-hdr-gain)
     });
     // PRO filtri
     let proIds = ['c-light','m-l','m-r','m-g','m-b','m-ha','m-oiii','m-sii','m-dark','m-bias','c-dark','c-bias'];

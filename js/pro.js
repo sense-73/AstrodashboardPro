@@ -349,7 +349,7 @@
                     <span class="info-icon" style="font-size:1.0em; margin-left:4px; cursor:help;" onmouseenter="mostraTooltip(this,'info_hdr_row')" onmouseleave="nascondiTooltip()">ℹ️</span>
                 </div>
                 <div class="adp-grid-head" style="display: grid; grid-template-columns: 1fr 0.8fr 0.8fr 0.65fr 0.65fr 0.65fr 1fr 0.9fr; gap: 5px; font-size: 0.8em; color: #aaa; text-align: center; border-bottom: 1px solid #444; padding-bottom: 5px;">
-                    <div style="text-align: left;">${t('tbl_col_filter')}</div>
+                    <div style="text-align: left;">${t('tbl_col_filter')}${isMono ? ` <span class="adp-ordine-reset" onclick="adpRipristinaOrdineGriglie()" title="${_adpTxt('ordine_filtri_reset', 'Ripristina ordine predefinito')}" style="cursor:pointer;color:#888;margin-left:6px;user-select:none;">↺</span>` : ''}</div>
                     <div>${t('tbl_col_pose')}</div>
                     <div>${t('tbl_col_secs')}</div>
                     <div>${t('tbl_col_gain')}</div>
@@ -361,7 +361,8 @@
             `;
 
             // ── Righe Light/colore (con dither) ──────────────────────────
-            frameList.forEach(f => {
+            // 9.x: nell'ordine di acquisizione scelto dall'utente (stesso ordine della griglia Smart)
+            adpFiltriOrdinati(frameList).forEach(f => {
                 if(f.id.includes('dark') || f.id.includes('bias')) return;
 
                 // PRO indipendente da Smart: valori predefiniti del filtro; i valori
@@ -374,8 +375,14 @@
                 row.style.cssText = "display: grid; grid-template-columns: 1fr 0.8fr 0.8fr 0.65fr 0.65fr 0.65fr 1fr 0.9fr; gap: 5px; align-items: center; background: #1a1a1a; padding: 10px; border-radius: 4px; border-left: 3px solid #00c6ff;";
                 
                 row.className = 'adp-row';
+                // 9.x: maniglia ⠿ per trascinare la riga (solo mono); la riga HDR la segue (data-adp-segue)
+                let grip = '';
+                if (isMono) {
+                    row.dataset.adpFid = f.id;
+                    grip = `<span class="adp-grip" title="${_adpTxt('ordine_filtri_trascina', 'Trascina per cambiare l\'ordine di acquisizione')}" style="cursor:grab;touch-action:none;user-select:none;color:#777;font-size:1.15em;line-height:1;padding:0 2px;flex-shrink:0;">⠿</span>`;
+                }
                 row.innerHTML =
-                    _adpCell('name', '', `<div style="font-weight: bold; color: #fff; font-size: 0.9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${defaultName}">${defaultName}</div>`) +
+                    _adpCell('name', '', `<div style="display:flex;align-items:center;gap:6px;min-width:0;">${grip}<div style="font-weight: bold; color: #fff; font-size: 0.9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width:0;" title="${defaultName}">${defaultName}</div></div>`) +
                     _adpCell('pose', t('tbl_col_pose'), `<input type="number" id="pro-${f.id}-count" value="${defaultCount}" min="0" oninput="calcolaNightFillBar()" style="width: 100%!important; text-align: center; padding: 4px!important; box-sizing: border-box;">`) +
                     _adpCell('secs', t('tbl_col_secs'), `<input type="number" id="pro-${f.id}-exp" value="${defaultExp}" min="1" oninput="calcolaNightFillBar()" style="width: 100%!important; text-align: center; padding: 4px!important; box-sizing: border-box;">`) +
                     _adpCell('gain', t('tbl_col_gain'), `<input type="text" id="pro-${f.id}-gain" value="Auto" style="width: 100%!important; text-align: center; padding: 4px!important; box-sizing: border-box;">`) +
@@ -393,6 +400,7 @@
                 let hdrRowPro = document.createElement('div');
                 hdrRowPro.id = `pro-${f.id}-hdr-row`;
                 hdrRowPro.dataset.hdrActive = '0';
+                hdrRowPro.dataset.adpSegue = f.id;      // 9.x: si sposta insieme alla riga del suo filtro
                 hdrRowPro.style.cssText = 'display: none; grid-template-columns: 1fr 0.8fr 0.8fr 0.65fr 0.65fr 0.65fr 1fr 0.9fr; gap: 5px; align-items: center; background: #160d24; padding: 8px 10px; border-radius: 4px; border-left: 3px solid #7c4dff; margin-top: 3px; margin-bottom: 8px;';
                 hdrRowPro.className = 'adp-row adp-row-hdr';
                 hdrRowPro.innerHTML =
@@ -760,7 +768,7 @@
             // Raccoglie solo le righe con pose > 0
             let esposizioni = [];
             let _nomiStdPro = []; // filtri esportati senza nome assegnato (avviso finale)
-            frameList.forEach(f => {
+            adpFiltriOrdinati(frameList).forEach(f => {     // 9.x: ordine di acquisizione scelto dall'utente
                 if (f.id.includes('dark') || f.id.includes('bias')) return;
                 let countEl = document.getElementById(`pro-${f.id}-count`);
                 let expEl   = document.getElementById(`pro-${f.id}-exp`);

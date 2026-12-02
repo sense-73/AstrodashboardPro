@@ -501,6 +501,15 @@ let lang = localStorage.getItem('ad_lang') || 'it';
         i18n.en.tbl_col_filter = "Filter";
         i18n.es.tbl_col_filter = "Filtro";
         i18n.zh.tbl_col_filter = "滤镜";
+        // 9.x: ordine di acquisizione dei filtri (maniglia di trascinamento e pulsante ↺)
+        i18n.it.ordine_filtri_trascina = "Trascina per cambiare l'ordine di acquisizione";
+        i18n.en.ordine_filtri_trascina = "Drag to change the acquisition order";
+        i18n.es.ordine_filtri_trascina = "Arrastra para cambiar el orden de adquisición";
+        i18n.zh.ordine_filtri_trascina = "拖动以更改拍摄顺序";
+        i18n.it.ordine_filtri_reset = "Ripristina ordine predefinito";
+        i18n.en.ordine_filtri_reset = "Restore default order";
+        i18n.es.ordine_filtri_reset = "Restablecer orden predeterminado";
+        i18n.zh.ordine_filtri_reset = "恢复默认顺序";
 
         i18n.it.tbl_col_pose = "Pose";
         i18n.en.tbl_col_pose = "Poses";
