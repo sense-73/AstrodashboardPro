@@ -563,6 +563,17 @@ function toggleLock(id) {
             // Propaga il BIN attivo ai nuovi select appena creati
             let _activeBin = document.querySelector('.bin-btn.bin-active');
             if (_activeBin) selezionaBIN(parseInt(_activeBin.dataset.bin));
+
+            // 9.x: il ridisegno (es. selezione di un DSO) non deve perdere gain, offset e
+            // frequenza di dither: si rileggono i valori salvati (stesse chiavi di caricaPreferenze).
+            // Senza valore salvato resta il predefinito. Poi dark e bias si riallineano al gain dei light.
+            (isM ? framesMono : framesColor).forEach(f => {
+                ['gain', 'offset', 'dfreq'].forEach(c => {
+                    adLoadEl(`${f.id}-${c}`);
+                    if (!f.id.includes('dark') && !f.id.includes('bias')) adLoadEl(`${f.id}-hdr-${c}`);
+                });
+            });
+            if (typeof _adpSincronizzaGainCalibrazione === 'function') _adpSincronizzaGainCalibrazione('');
         }
 
         function sincronizzaDarkExp() {
