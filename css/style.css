@@ -463,20 +463,9 @@
             animation: none;
         }
 
-    </style>
-
         /* ══════════════════════════════════════════════════
            PATCH v5.9.3+ — miglioramenti grafici
            ══════════════════════════════════════════════════ */
-
-        /* Panel con bordo top accent per gerarchia visiva */
-        .panel {
-            border-top: 2px solid var(--border);
-            transition: border-top-color 0.3s ease;
-        }
-        .panel:hover {
-            border-top-color: rgba(196,154,60,0.4);
-        }
 
         /* Glow coerente sugli indicatori meteo attivi */
         .m-bassa.active  { box-shadow: 0 0 14px rgba(255, 68,  68,  0.35); }
@@ -498,10 +487,35 @@
             box-shadow: 0 8px 24px rgba(0,0,0,0.45);
         }
 
-        /* Pill altitudine target — varianti cromatiche */
-        .dso-direction.alt-high  { background: var(--ok);     color: #0d1117; }
-        .dso-direction.alt-mid   { background: var(--accent);  color: #0d1117; }
-        .dso-direction.alt-low   { background: var(--err);     color: var(--text-main); }
+        /* Punto cardinale delle card — stato rispetto al profilo d'orizzonte
+           all'ora dello slider (planetarium.js, npStatoOrizzonte in night_popup.js) */
+        .dso-direction.hz-ok   { background: var(--ok);     color: #0d1117; }
+        .dso-direction.hz-edge { background: var(--warn);   color: #0d1117; }
+        .dso-direction.hz-hid  { background: var(--err);    color: var(--text-main); }
+        .dso-direction.hz-none { background: var(--border-hi); color: var(--text-main); }
+
+        /* Barra della notte nelle card DSO (tramonto → alba) */
+        .dso-night       { margin-top: 7px; }
+        .dso-night-row   { display: flex; align-items: center; gap: 6px; }
+        .dso-night-bar   { flex: 1; min-width: 0; height: 8px; border-radius: 3px; overflow: hidden; display: flex; background: var(--bg-input); }
+        .dso-night-bar i { display: block; height: 100%; flex: 0 0 auto; }
+        .seg-ok  { background: var(--ok); }
+        .seg-low { background: var(--warn); }
+        .seg-hid { background: var(--err); }
+        .dso-night-hours { font-size: 0.75em; font-weight: bold; color: var(--ok); min-width: 34px; text-align: right; white-space: nowrap; }
+        .dso-night-hours.zero { color: var(--text-muted); }
+        .dso-night-times { display: flex; justify-content: space-between; font-size: 0.7em; color: var(--text-muted); margin-top: 2px; padding-right: 40px; }
+
+        /* Legenda sotto il carosello DSO */
+        .dso-legend      { margin-top: 6px; font-size: 0.75em; color: var(--text-muted); }
+        .dso-legend-row  { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 4px; }
+        .dso-leg-title   { color: var(--text-main); }
+        .dso-leg-item    { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .dso-leg-sw      { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+        .dso-leg-sw.hz-ok,   .dso-leg-sw.seg-ok  { background: var(--ok); }
+        .dso-leg-sw.hz-edge, .dso-leg-sw.seg-low { background: var(--warn); }
+        .dso-leg-sw.hz-hid,  .dso-leg-sw.seg-hid { background: var(--err); }
+        .dso-leg-sw.hz-none  { background: var(--border-hi); }
 
         /* Sampling marker — transizione con overshoot */
         #sampling-marker {

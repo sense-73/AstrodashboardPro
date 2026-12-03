@@ -26,6 +26,7 @@
             document.getElementById('astro-time-display').innerHTML = "<svg width=\"22\" height=\"22\" style=\"display:inline-block;vertical-align:middle;flex-shrink:0\" stroke=\"currentColor\" fill=\"none\"><use href=\"#i-eye-spark\"/></svg> " + _dispOra;
             
             let pL = document.getElementById('planets-list'), dL = document.getElementById('dso-list'); pL.innerHTML = ''; dL.innerHTML = '';
+            _aggiornaLegendaDso(dL, false);
             if (SunCalc.getPosition(dOra, latCorrente, lonCorrente).altitude * (180/Math.PI) > -6) { pL.innerHTML = dL.innerHTML = `<p style="color:#aaa; padding:10px;">${t("too_bright")}</p>`; return; }
 
             let vP = [], mP = SunCalc.getMoonPosition(dOra, latCorrente, lonCorrente), mA = mP.altitude * (180/Math.PI);
@@ -33,11 +34,47 @@
             getPlanetDatabase(dOra).forEach(p => { let pos = calcolaAltAz(p.ra, p.dec, latCorrente, lonCorrente, dOra); if (pos.alt > 10) vP.push({ html: creaCardHTML(p, pos.alt, pos.az, false), alt: pos.alt }); });
             vP.sort((a, b) => b.alt - a.alt).forEach(i => pL.appendChild(i.html));
 
+            // Ordine DSO: con un profilo d'orizzonte attivo per ore utili della notte
+            // (tramonto → alba, night_popup.js), a parità per altezza; senza profilo
+            // per altezza all'ora dello slider. L'orizzonte non filtra le card.
             let vD = [];
-            if (typeof dsoDatabase !== 'undefined') dsoDatabase.forEach(d => { let pos = calcolaAltAz(d.ra, d.dec, latCorrente, lonCorrente, dOra); if (pos.alt > 30) vD.push({ html: creaCardHTML(d, pos.alt, pos.az, true), alt: pos.alt }); });
-            vD.sort((a, b) => b.alt - a.alt); if (vD.length > 0) vD[0].html.classList.add('top-target');
+            const _vis    = (typeof npVisibilitaNotte === 'function') ? npVisibilitaNotte() : null;
+            const _perOre = !!_vis && typeof npProfiloAttivo === 'function' && npProfiloAttivo();
+            if (typeof dsoDatabase !== 'undefined') dsoDatabase.forEach(d => {
+                let pos = calcolaAltAz(d.ra, d.dec, latCorrente, lonCorrente, dOra);
+                if (pos.alt > 30) {
+                    const ore = (_perOre && _vis.perId[d.id]) ? _vis.perId[d.id].minutiUtili : 0;
+                    vD.push({ html: creaCardHTML(d, pos.alt, pos.az, true), alt: pos.alt, ore });
+                }
+            });
+            vD.sort((a, b) => (b.ore - a.ore) || (b.alt - a.alt)); if (vD.length > 0) vD[0].html.classList.add('top-target');
             vD.forEach(i => dL.appendChild(i.html));
             if (dL.innerHTML === '') dL.innerHTML = `<p style="color:#777; padding:10px;">${t("no_target")}</p>`;
+            _aggiornaLegendaDso(dL, vD.length > 0);
+        }
+
+        // ── Legenda sotto le card DSO ────────────────────────────────────────
+        // Riga 1: colore del punto cardinale (con profilo: libero / al limite /
+        // nascosto; senza profilo: grigio). Riga 2: colori della barra della notte.
+        // È un fratello di #dso-list (non dentro, per non finire nel carosello).
+        function _aggiornaLegendaDso(dL, mostra) {
+            let leg = document.getElementById('dso-legend');
+            if (!leg) {
+                leg = document.createElement('div');
+                leg.id = 'dso-legend';
+                leg.className = 'dso-legend';
+                dL.parentNode.insertBefore(leg, dL.nextSibling);
+            }
+            if (!mostra) { leg.style.display = 'none'; return; }
+            const voce = (cls, key) => `<span class="dso-leg-item"><i class="dso-leg-sw ${cls}"></i>${t(key)}</span>`;
+            const profilo = (typeof npProfiloAttivo === 'function') && npProfiloAttivo();
+            const rigaDir = profilo
+                ? voce('hz-ok', 'dso_leg_ok') + voce('hz-edge', 'dso_leg_edge') + voce('hz-hid', 'dso_leg_hid')
+                : voce('hz-none', 'dso_leg_none');
+            const rigaBar = voce('seg-ok', 'dso_leg_bar_ok') + voce('seg-low', 'dso_leg_bar_low') + voce('seg-hid', 'dso_leg_bar_hid');
+            leg.innerHTML = `<div class="dso-legend-row"><span class="dso-leg-title">${t('dso_leg_dir')}</span>${rigaDir}</div>`
+                          + `<div class="dso-legend-row"><span class="dso-leg-title">${t('dso_leg_bar')}</span>${rigaBar}</div>`;
+            leg.style.display = '';
         }
 
         function mapTypeTrans(type) { 
@@ -95,13 +132,34 @@
             return obj[key] || "--"; // Fallback di sicurezza per la Ricerca Libera
         }
 
+        // ── Barra della notte (solo DSO) ─────────────────────────────────────
+        // Dal tramonto all'alba: verde = utile (sopra 30° e sopra l'orizzonte),
+        // arancio = sopra l'orizzonte ma sotto 30°, rosso = non visibile.
+        // A destra le ore utili totali. Dati da npVisibilitaNotte() (in cache).
+        function _barraNotteHTML(tObj) {
+            const vis = (typeof npVisibilitaNotte === 'function') ? npVisibilitaNotte() : null;
+            const v   = (vis && tObj.id) ? vis.perId[tObj.id] : null;
+            if (!v) return '';
+            const totMin = (vis.fine - vis.inizio) / 60000;
+            const seg = v.segmenti.map(s => `<i class="seg-${s.stato}" style="width:${(s.min / totMin * 100).toFixed(2)}%"></i>`).join('');
+            const ore = Math.floor(v.minutiUtili / 60) + 'h' + String(v.minutiUtili % 60).padStart(2, '0');
+            const hhmm = d => d.toLocaleTimeString(adpDateLocale(), { hour: '2-digit', minute: '2-digit' });
+            return `<div class="dso-night">`
+                 +   `<div class="dso-night-row"><div class="dso-night-bar">${seg}</div>`
+                 +   `<span class="dso-night-hours${v.minutiUtili ? '' : ' zero'}">${ore}</span></div>`
+                 +   `<div class="dso-night-times"><span>${hhmm(vis.inizio)}</span><span>${hhmm(vis.fine)}</span></div>`
+                 + `</div>`;
+        }
+
         function creaCardHTML(tObj, alt, az, c) {
             const div = document.createElement('div');
             div.className = c ? 'dso-card card-clickable' : 'dso-card card-static';
             if (tObj.id) div.dataset.dsoId = tObj.id; // usato dal popup notturno per ritrovare la card
             const finalName = getLocalizedName(tObj);
             const imgPath   = (typeof dsoImgMap !== 'undefined') ? (dsoImgMap[tObj.id] || null) : null;
-            const altClass  = alt >= 50 ? 'alt-high' : alt >= 30 ? 'alt-mid' : 'alt-low';
+            // Colore del punto cardinale: stato rispetto al profilo d'orizzonte
+            // all'ora dello slider ('none' grigio, 'ok' verde, 'edge' arancio, 'hid' rosso)
+            const statoHz   = (typeof npStatoOrizzonte === 'function') ? npStatoOrizzonte(alt, az) : 'none';
 
             // ── Wrap immagine ──────────────────────────────────────
             const wrap = document.createElement('div');
@@ -150,7 +208,7 @@
             // ── Info testo ─────────────────────────────────────────
             const info = document.createElement('div');
             info.className = 'dso-info';
-            info.innerHTML = `<h4 title="${finalName}">${finalName}</h4><p>Alt: <b>${Math.round(alt)}°</b></p><span class="dso-direction ${altClass}">${getPuntoCardinale(az)}</span>`;
+            info.innerHTML = `<h4 title="${finalName}">${finalName}</h4><p>Alt: <b>${Math.round(alt)}°</b></p><span class="dso-direction hz-${statoHz}">${getPuntoCardinale(az)}</span>` + (c ? _barraNotteHTML(tObj) : '');
             div.appendChild(info);
 
             if (c) {

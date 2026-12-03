@@ -135,42 +135,134 @@ function _npAnalisiNotte() {
 // Punteggio = ore utili pesate per altezza: ogni campione vale sin(alt), quindi
 // conta di più quando l'oggetto è alto (meno atmosfera). Campionamento 10 min.
 // Se il setup è configurato, esclude i DSO che non sono fotografabili con il FOV.
-const NP_ALT_MIN  = 30;        // gradi
-const NP_STEP_MIN = 10;        // minuti tra un campione e l'altro
+const NP_ALT_MIN    = 30;      // gradi
+const NP_STEP_MIN   = 10;      // minuti tra un campione e l'altro
+const NP_HZ_MARGINE = 3;       // gradi: entro questo margine sopra il profilo l'oggetto è "al limite"
 
 function _npHorizonAt(az) {
     // hzAtAzGlobal (fov.js) restituisce 0 se non c'è un profilo o in Modalità Base
     return (typeof hzAtAzGlobal === 'function') ? hzAtAzGlobal(az) : 0;
 }
 
-function _npSelezionaDso(nightStart, nightEnd) {
-    const fov    = _npGetFov();
+// ── Profilo d'orizzonte attivo? ───────────────────────────────────────────────
+// Ignorato in Modalità Base (horizon.js sospende hzProfile). Usato dal popup
+// (riga dei consigli) e dalle card del planetario (colore del punto cardinale,
+// ordine delle card).
+function npProfiloAttivo() {
+    const base = (typeof modaLite !== 'undefined' && modaLite);
+    return !base && !!(window.hzProfile && window.hzProfile.length);
+}
+
+// ── Stato rispetto all'orizzonte in un istante (punto cardinale delle card) ──
+// 'none' = nessun profilo attivo (grigio) · 'ok' = libero, oltre NP_HZ_MARGINE
+// sopra il profilo (verde) · 'edge' = sopra il profilo ma entro il margine
+// (arancio) · 'hid' = nascosto dal profilo (rosso).
+function npStatoOrizzonte(alt, az) {
+    if (!npProfiloAttivo()) return 'none';
+    const hz = _npHorizonAt(az);
+    if (alt <= hz)                 return 'hid';
+    if (alt <= hz + NP_HZ_MARGINE) return 'edge';
+    return 'ok';
+}
+
+// ── Campionamento di un DSO in una finestra di tempo ─────────────────────────
+// Funzione comune al popup e alle card, così i due non si contraddicono mai.
+// Un istante è "utile" se il DSO è sopra NP_ALT_MIN e sopra il profilo
+// d'orizzonte personalizzato (stessa regola della finestra utile in fov.js).
+// Ogni campione rappresenta l'intervallo [cur, cur+10 min); l'ultimo conta solo
+// per la parte che cade prima della fine della finestra.
+// Restituisce minuti utili, punteggio (ore utili pesate per sin(alt)), altezza
+// massima e ora migliore nella parte utile; con conSegmenti = true anche i
+// segmenti per la barra della notte:
+//   'ok'  = utile (verde) · 'low' = sopra l'orizzonte ma sotto NP_ALT_MIN
+//   (arancio) · 'hid' = sotto l'orizzonte personalizzato o sotto 0° (rosso).
+// Ogni segmento: { stato, min } con i minuti consecutivi dello stesso stato.
+function _npCampionaDso(dso, inizio, fine, conSegmenti) {
     const stepMs = NP_STEP_MIN * 60000;
+    let minutiUtili = 0, score = 0, maxAlt = -90, bestTime = null;
+    const segmenti = conSegmenti ? [] : null;
+
+    let cur = new Date(inizio.getTime());
+    while (cur < fine) {
+        const durMin = Math.min(stepMs, fine - cur) / 60000;
+        const pos = calcolaAltAz(dso.ra, dso.dec, latCorrente, lonCorrente, cur);
+        const sopraOrizzonte = pos.alt > _npHorizonAt(pos.az);
+        const utile = pos.alt >= NP_ALT_MIN && sopraOrizzonte;
+        if (utile) {
+            minutiUtili += durMin;
+            score       += (durMin / 60) * Math.sin(pos.alt * Math.PI / 180);
+            if (pos.alt > maxAlt) { maxAlt = pos.alt; bestTime = new Date(cur.getTime()); }
+        }
+        if (segmenti) {
+            const stato = utile ? 'ok' : (sopraOrizzonte && pos.alt > 0 ? 'low' : 'hid');
+            const ultimo = segmenti[segmenti.length - 1];
+            if (ultimo && ultimo.stato === stato) ultimo.min += durMin;
+            else segmenti.push({ stato, min: durMin });
+        }
+        cur = new Date(cur.getTime() + stepMs);
+    }
+    return { minutiUtili, score, maxAlt, bestTime, segmenti };
+}
+
+// ── Seleziona i DSO migliori per la notte (popup) ────────────────────────────
+// Finestra = notte astronomica. Punteggio = ore utili pesate per altezza: conta
+// di più quando l'oggetto è alto (meno atmosfera). Se il setup è configurato,
+// esclude i DSO che non sono fotografabili con il FOV.
+function _npSelezionaDso(nightStart, nightEnd) {
+    const fov = _npGetFov();
 
     const candidati = dsoDatabase
     .filter(dso => !fov || _npEntraNelCampo(dso.size || 30, fov)) // size in arcmin
     .map(dso => {
-        let minutiUtili = 0, score = 0, maxAlt = -90, bestTime = null;
-        // Ogni campione rappresenta l'intervallo [cur, cur+10 min); l'ultimo conta
-        // solo per la parte che cade prima della fine della notte
-        let cur = new Date(nightStart.getTime());
-        while (cur < nightEnd) {
-            const durMin = Math.min(stepMs, nightEnd - cur) / 60000;
-            const pos = calcolaAltAz(dso.ra, dso.dec, latCorrente, lonCorrente, cur);
-            if (pos.alt >= NP_ALT_MIN && pos.alt > _npHorizonAt(pos.az)) {
-                minutiUtili += durMin;
-                score       += (durMin / 60) * Math.sin(pos.alt * Math.PI / 180);
-                if (pos.alt > maxAlt) { maxAlt = pos.alt; bestTime = new Date(cur.getTime()); }
-            }
-            cur = new Date(cur.getTime() + stepMs);
-        }
-        return { dso, maxAlt: Math.round(maxAlt), minutiUtili: Math.round(minutiUtili), score, bestTime };
+        const c = _npCampionaDso(dso, nightStart, nightEnd, false);
+        return { dso, maxAlt: Math.round(c.maxAlt), minutiUtili: Math.round(c.minutiUtili), score: c.score, bestTime: c.bestTime };
     })
     .filter(d => d.minutiUtili > 0)
     .sort((a, b) => (b.score - a.score) || (b.maxAlt - a.maxAlt))
     .slice(0, 4);
 
     return candidati;
+}
+
+// ── Visibilità dei DSO per la notte della sessione (card del planetario) ─────
+// Finestra = dal tramonto all'alba (si fotografa anche senza buio completo).
+// Calcolata una volta per data, località e profilo d'orizzonte, poi letta dalla
+// cache: lo slider non ricalcola nulla. Restituisce
+//   { inizio, fine, perId: { [dso.id]: { minutiUtili, segmenti } } }
+// oppure null se il Sole non tramonta o non sorge (latitudini polari).
+let _npVisCache = { chiave: null, dati: null };
+
+function _npFirmaProfilo() {
+    if (!npProfiloAttivo()) return 'nohz';
+    const p = window.hzProfile;
+    let s = 0;
+    for (let i = 0; i < p.length; i++) s += p[i].az * 0.001 + p[i].alt;
+    return p.length + ':' + s.toFixed(3);
+}
+
+function npVisibilitaNotte() {
+    if (typeof dsoDatabase === 'undefined' || typeof SunCalc === 'undefined') return null;
+
+    const sessionDate = getSessionDate();
+    const chiave = sessionDate.toDateString() + '|' + latCorrente + '|' + lonCorrente + '|' + _npFirmaProfilo();
+    if (_npVisCache.chiave === chiave) return _npVisCache.dati;
+
+    const oggi    = SunCalc.getTimes(sessionDate, latCorrente, lonCorrente);
+    const domani  = SunCalc.getTimes(new Date(sessionDate.getTime() + 86400000), latCorrente, lonCorrente);
+    const inizio  = oggi.sunset;
+    const fine    = domani.sunrise;
+
+    let dati = null;
+    if (inizio && fine && !isNaN(inizio) && !isNaN(fine) && inizio < fine) {
+        const perId = {};
+        dsoDatabase.forEach(dso => {
+            const c = _npCampionaDso(dso, inizio, fine, true);
+            perId[dso.id] = { minutiUtili: Math.round(c.minutiUtili), segmenti: c.segmenti };
+        });
+        dati = { inizio, fine, perId };
+    }
+    _npVisCache = { chiave, dati };
+    return dati;
 }
 
 // ── Riga sotto "Target consigliati": su quali dati si basano i consigli ──────
@@ -187,7 +279,7 @@ function _npAggiornaHint(container) {
     }
     const base   = (typeof modaLite !== 'undefined' && modaLite);
     const setup  = _npGetFov() !== null;
-    const orizz  = !base && !!(window.hzProfile && window.hzProfile.length);
+    const orizz  = npProfiloAttivo();
     let key;
     if (base)                key = setup ? 'np_hint_setup_base' : 'np_hint_none_base';
     else if (setup && orizz) key = 'np_hint_full';
