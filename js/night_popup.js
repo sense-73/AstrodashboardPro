@@ -38,6 +38,22 @@ function _npEntraNelCampo(sz, fov) {
     return sz >= fov.fovMin * NP_MIN_FRAZ_LATO;
 }
 
+// ── Finestra di buio della notte della sessione ──────────────────────────────
+// Notte astronomica (Sole sotto −18°); se non esiste (es. estate sopra ~48,5°
+// di latitudine) notte nautica (sotto −12°); altrimenti null. Usata dal popup
+// (che poi ripiega sul crepuscolo civile) e dalle ore utili delle card (0 ore).
+// SunCalc 1.9.0 restituisce null quando l'evento non avviene; il controllo
+// accetta solo Date valide, quindi regge anche un eventuale Invalid Date.
+function _npDataValida(d) { return !!d && typeof d.getTime === 'function' && !isNaN(d.getTime()); }
+
+function _npFinestraBuio(oggi, domani) {
+    if (_npDataValida(oggi.night) && _npDataValida(domani.nightEnd) && oggi.night < domani.nightEnd)
+        return { inizio: oggi.night, fine: domani.nightEnd, tipo: 'astro' };
+    if (_npDataValida(oggi.nauticalDusk) && _npDataValida(domani.nauticalDawn) && oggi.nauticalDusk < domani.nauticalDawn)
+        return { inizio: oggi.nauticalDusk, fine: domani.nauticalDawn, tipo: 'nautico' };
+    return null;
+}
+
 // ── Calcola l'analisi della notte astronomica ──────────────────────────────────
 // Restituisce un oggetto con categoria, statistiche medie e finestra notturna,
 // oppure null se i dati meteo non sono disponibili.
@@ -49,10 +65,13 @@ function _npAnalisiNotte() {
     const nextDay       = new Date(sessionDate.getTime() + 86400000);
     const sunTimesNext  = SunCalc.getTimes(nextDay, latCorrente, lonCorrente);
 
-    const nightStart = sunTimesToday.night   || sunTimesToday.dusk;
-    const nightEnd   = sunTimesNext.nightEnd  || sunTimesNext.dawn;
+    // Notte astronomica, poi nautica (_npFinestraBuio, come le ore utili delle
+    // card); se mancano entrambe, il crepuscolo civile.
+    const buio = _npFinestraBuio(sunTimesToday, sunTimesNext);
+    const nightStart = buio ? buio.inizio : sunTimesToday.dusk;
+    const nightEnd   = buio ? buio.fine   : sunTimesNext.dawn;
 
-    if (!nightStart || !nightEnd || nightStart >= nightEnd) return null;
+    if (!_npDataValida(nightStart) || !_npDataValida(nightEnd) || nightStart >= nightEnd) return null;
 
     let oreUtilizzabili = 0, oreTotali = 0;
     let sumSeeing = 0, sumTransp = 0, sumMoon = 0;
@@ -225,10 +244,12 @@ function _npSelezionaDso(nightStart, nightEnd) {
 }
 
 // ── Visibilità dei DSO per la notte della sessione (card del planetario) ─────
-// Finestra = dal tramonto all'alba (si fotografa anche senza buio completo).
+// Barra = dal tramonto all'alba (si vede anche il crepuscolo, a volte usato);
+// ore utili = solo nella notte astronomica, come nel popup (fallback: nautica).
 // Calcolata una volta per data, località e profilo d'orizzonte, poi letta dalla
 // cache: lo slider non ricalcola nulla. Restituisce
-//   { inizio, fine, perId: { [dso.id]: { minutiUtili, segmenti } } }
+//   { inizio, fine, buioInizio, buioFine, buioTipo ('astro' | 'nautico' | null),
+//     perId: { [dso.id]: { minutiUtili, segmenti } } }
 // oppure null se il Sole non tramonta o non sorge (latitudini polari).
 let _npVisCache = { chiave: null, dati: null };
 
@@ -253,13 +274,23 @@ function npVisibilitaNotte() {
     const fine    = domani.sunrise;
 
     let dati = null;
-    if (inizio && fine && !isNaN(inizio) && !isNaN(fine) && inizio < fine) {
+    if (_npDataValida(inizio) && _npDataValida(fine) && inizio < fine) {
+        // Buio in cui si contano le ore utili (_npFinestraBuio): notte
+        // astronomica, poi nautica; se mancano entrambe le ore utili sono 0.
+        const buio = _npFinestraBuio(oggi, domani);
+        const buioInizio = buio ? buio.inizio : null;
+        const buioFine   = buio ? buio.fine   : null;
+        const buioTipo   = buio ? buio.tipo   : null;
+
+        // Barra: tutta la finestra tramonto → alba (segmenti colorati).
+        // Ore utili: solo nella finestra di buio, con le stesse regole.
         const perId = {};
         dsoDatabase.forEach(dso => {
-            const c = _npCampionaDso(dso, inizio, fine, true);
-            perId[dso.id] = { minutiUtili: Math.round(c.minutiUtili), segmenti: c.segmenti };
+            const barra = _npCampionaDso(dso, inizio, fine, true);
+            const buio  = buioTipo ? _npCampionaDso(dso, buioInizio, buioFine, false) : null;
+            perId[dso.id] = { minutiUtili: buio ? Math.round(buio.minutiUtili) : 0, segmenti: barra.segmenti };
         });
-        dati = { inizio, fine, perId };
+        dati = { inizio, fine, buioInizio, buioFine, buioTipo, perId };
     }
     _npVisCache = { chiave, dati };
     return dati;

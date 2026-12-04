@@ -71,7 +71,8 @@
             const rigaDir = profilo
                 ? voce('hz-ok', 'dso_leg_ok') + voce('hz-edge', 'dso_leg_edge') + voce('hz-hid', 'dso_leg_hid')
                 : voce('hz-none', 'dso_leg_none');
-            const rigaBar = voce('seg-ok', 'dso_leg_bar_ok') + voce('seg-low', 'dso_leg_bar_low') + voce('seg-hid', 'dso_leg_bar_hid');
+            const rigaBar = voce('seg-ok', 'dso_leg_bar_ok') + voce('seg-low', 'dso_leg_bar_low') + voce('seg-hid', 'dso_leg_bar_hid')
+                          + voce('seg-dim', 'dso_leg_bar_dim');
             leg.innerHTML = `<div class="dso-legend-row"><span class="dso-leg-title">${t('dso_leg_dir')}</span>${rigaDir}</div>`
                           + `<div class="dso-legend-row"><span class="dso-leg-title">${t('dso_leg_bar')}</span>${rigaBar}</div>`;
             leg.style.display = '';
@@ -135,17 +136,31 @@
         // ── Barra della notte (solo DSO) ─────────────────────────────────────
         // Dal tramonto all'alba: verde = utile (sopra 30° e sopra l'orizzonte),
         // arancio = sopra l'orizzonte ma sotto 30°, rosso = non visibile.
-        // A destra le ore utili totali. Dati da npVisibilitaNotte() (in cache).
+        // A destra le ore utili, contate solo nella notte astronomica (parti di
+        // crepuscolo attenuate). Dati da npVisibilitaNotte() (in cache).
         function _barraNotteHTML(tObj) {
             const vis = (typeof npVisibilitaNotte === 'function') ? npVisibilitaNotte() : null;
             const v   = (vis && tObj.id) ? vis.perId[tObj.id] : null;
             if (!v) return '';
             const totMin = (vis.fine - vis.inizio) / 60000;
             const seg = v.segmenti.map(s => `<i class="seg-${s.stato}" style="width:${(s.min / totMin * 100).toFixed(2)}%"></i>`).join('');
+            // Crepuscolo attenuato e tacche sulla notte astronomica (nautica se
+            // manca): le ore utili si contano solo lì. Senza buio, tutta attenuata.
+            const pct = d => ((d - vis.inizio) / 60000 / totMin * 100).toFixed(2);
+            let buio;
+            if (vis.buioTipo) {
+                const a = pct(vis.buioInizio), b = pct(vis.buioFine);
+                buio = `<span class="night-dim" style="left:0;width:${a}%"></span>`
+                     + `<span class="night-dim" style="left:${b}%;right:0"></span>`
+                     + `<span class="night-tick" style="left:${a}%"></span>`
+                     + `<span class="night-tick" style="left:${b}%"></span>`;
+            } else {
+                buio = `<span class="night-dim" style="left:0;right:0"></span>`;
+            }
             const ore = Math.floor(v.minutiUtili / 60) + 'h' + String(v.minutiUtili % 60).padStart(2, '0');
             const hhmm = d => d.toLocaleTimeString(adpDateLocale(), { hour: '2-digit', minute: '2-digit' });
             return `<div class="dso-night">`
-                 +   `<div class="dso-night-row"><div class="dso-night-bar">${seg}</div>`
+                 +   `<div class="dso-night-row"><div class="dso-night-bar">${seg}${buio}</div>`
                  +   `<span class="dso-night-hours${v.minutiUtili ? '' : ' zero'}">${ore}</span></div>`
                  +   `<div class="dso-night-times"><span>${hhmm(vis.inizio)}</span><span>${hhmm(vis.fine)}</span></div>`
                  + `</div>`;

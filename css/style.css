@@ -497,11 +497,14 @@
         /* Barra della notte nelle card DSO (tramonto → alba) */
         .dso-night       { margin-top: 7px; }
         .dso-night-row   { display: flex; align-items: center; gap: 6px; }
-        .dso-night-bar   { flex: 1; min-width: 0; height: 8px; border-radius: 3px; overflow: hidden; display: flex; background: var(--bg-input); }
+        .dso-night-bar   { position: relative; flex: 1; min-width: 0; height: 8px; border-radius: 3px; overflow: hidden; display: flex; background: var(--bg-input); }
         .dso-night-bar i { display: block; height: 100%; flex: 0 0 auto; }
         .seg-ok  { background: var(--ok); }
         .seg-low { background: var(--warn); }
         .seg-hid { background: var(--err); }
+        /* Crepuscolo (fuori dalla notte astronomica): velatura, ore non conteggiate */
+        .dso-night-bar .night-dim  { position: absolute; top: 0; bottom: 0; background: rgba(13,17,23,0.6); }
+        .dso-night-bar .night-tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--text-main); }
         .dso-night-hours { font-size: 0.75em; font-weight: bold; color: var(--ok); min-width: 34px; text-align: right; white-space: nowrap; }
         .dso-night-hours.zero { color: var(--text-muted); }
         .dso-night-times { display: flex; justify-content: space-between; font-size: 0.7em; color: var(--text-muted); margin-top: 2px; padding-right: 40px; }
@@ -516,6 +519,7 @@
         .dso-leg-sw.hz-edge, .dso-leg-sw.seg-low { background: var(--warn); }
         .dso-leg-sw.hz-hid,  .dso-leg-sw.seg-hid { background: var(--err); }
         .dso-leg-sw.hz-none  { background: var(--border-hi); }
+        .dso-leg-sw.seg-dim  { background: var(--ok); opacity: 0.4; }
 
         /* Sampling marker — transizione con overshoot */
         #sampling-marker {

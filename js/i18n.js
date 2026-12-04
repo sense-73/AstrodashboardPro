@@ -35,7 +35,7 @@ let lang = localStorage.getItem('ad_lang') || 'it';
                 "gen_report_btn": "Genera Report Strategico", "report_title": "Dossier Mosaico", "copy_report": "Copia negli Appunti", "copied": "Copiato!", "report_general": "Info Generali Mosaico", "report_strategy": "Strategia Singolo Pannello", "report_plan": "Piano di Scatto (Per Pannello)",
                 "info_pos": "Cerca un luogo o inserisci le coordinate. Sotto trovi l'indice di Bortle, l'inquinamento luminoso e le prossime notti; a destra la mappa con il meteo previsto sul posto.",
                 "info_env": "Previsioni meteo orarie per l'ora scelta sulla linea temporale (modelli Open-Meteo). Con una data futura i valori sono una previsione per quella notte.",
-                "info_planetarium": "Mostra i pianeti e gli oggetti sopra i 30°, anche quelli coperti dal tuo orizzonte personalizzato. Senza profilo d'orizzonte i DSO sono ordinati per altezza; con il profilo, per ore utili della notte. La barra di ogni DSO va dal tramonto all'alba: verde utile, arancio sotto i 30°, rosso non visibile. Il punto cardinale è verde, arancio o rosso se all'ora scelta l'oggetto è libero, entro 3° dal profilo o nascosto (grigio senza profilo). Lo slider copre la notte della data scelta, dalla fine del crepuscolo civile all'alba; le tacche segnano la notte astronomica. Premi ▶ per vederla scorrere.",
+                "info_planetarium": "Mostra i pianeti e gli oggetti sopra i 30°, anche quelli coperti dal tuo orizzonte personalizzato. Senza profilo d'orizzonte i DSO sono ordinati per altezza; con il profilo, per ore utili della notte. La barra di ogni DSO va dal tramonto all'alba: verde utile, arancio sotto i 30°, rosso non visibile; le ore utili contano solo la notte astronomica, il crepuscolo è attenuato. Il punto cardinale è verde, arancio o rosso se all'ora scelta l'oggetto è libero, entro 3° dal profilo o nascosto (grigio senza profilo). Lo slider copre la notte della data scelta, dalla fine del crepuscolo civile all'alba; le tacche segnano la notte astronomica. Premi ▶ per vederla scorrere.",
                 "info_search": "Cerca un oggetto non in lista. Il sistema interrogherà l'università di Strasburgo (SIMBAD) per scaricare le coordinate assolute.",
                 "info_setup": "Inquadra il bersaglio sulla mappa. Se è troppo grande, attiva la modalità 'Mosaico' per far dividere automaticamente al sistema i tempi notturni.",
                 "info_smart": "Il sistema riempie il tuo buio notturno generando pose ottimali per cluster, galassie o nebulose, calcolando anche le calibrazioni per sensori Mono.",
@@ -118,7 +118,7 @@ let lang = localStorage.getItem('ad_lang') || 'it';
                 "gen_report_btn": "Generate Strategic Report", "report_title": "Mosaic Dossier", "copy_report": "Copy to Clipboard", "copied": "Copied!", "report_general": "General Info", "report_strategy": "Per-Panel Strategy", "report_plan": "Exposure Plan (Per Panel)",
                 "info_pos": "Search for a place or enter coordinates. Below you'll find the Bortle index, light pollution and the next nights; on the right, the map with the forecast weather at your location.",
                 "info_env": "Hourly weather forecast for the hour selected on the timeline (Open-Meteo models). With a future date, values are a forecast for that night.",
-                "info_planetarium": "Shows planets and objects above 30°, including those blocked by your custom horizon. Without a horizon profile DSOs are sorted by altitude; with a profile, by usable hours of the night. Each DSO bar runs from sunset to sunrise: green usable, orange below 30°, red not visible. The compass point is green, orange or red if at the chosen time the object is clear, within 3° of the profile or hidden (grey without a profile). The slider covers the night of the selected date, from the end of civil twilight to dawn; the ticks mark astronomical night. Press ▶ to watch it play.",
+                "info_planetarium": "Shows planets and objects above 30°, including those blocked by your custom horizon. Without a horizon profile DSOs are sorted by altitude; with a profile, by usable hours of the night. Each DSO bar runs from sunset to sunrise: green usable, orange below 30°, red not visible; usable hours count only astronomical night, twilight is dimmed. The compass point is green, orange or red if at the chosen time the object is clear, within 3° of the profile or hidden (grey without a profile). The slider covers the night of the selected date, from the end of civil twilight to dawn; the ticks mark astronomical night. Press ▶ to watch it play.",
                 "info_search": "Search any custom object. The system will connect to SIMBAD Strasbourg to download absolute coordinates.",
                 "info_setup": "Calculate your FOV. If the target is too big, use 'Mosaic' mode: the system will automatically split your available darkness time.",
                 "info_smart": "The system generates optimal exposures based on darkness, target type, and sensor type (Mono or Color).",
@@ -201,7 +201,7 @@ let lang = localStorage.getItem('ad_lang') || 'it';
                 "gen_report_btn": "Generar Informe Estratégico", "report_title": "Dosier Mosaico", "copy_report": "Copiar al Portapapeles", "copied": "¡Copiado!", "report_general": "Info General", "report_strategy": "Estrategia por Panel", "report_plan": "Plan de Captura",
                 "info_pos": "Busca un lugar o introduce las coordenadas. Debajo encontrarás el índice de Bortle, la contaminación lumínica y las próximas noches; a la derecha, el mapa con el tiempo previsto en tu ubicación.",
                 "info_env": "Previsión meteorológica horaria para la hora elegida en la línea temporal (modelos Open-Meteo). Con una fecha futura, los valores son una previsión para esa noche.",
-                "info_planetarium": "Muestra los planetas y objetos por encima de 30°, también los tapados por tu horizonte personalizado. Sin perfil de horizonte los DSO se ordenan por altura; con perfil, por horas útiles de la noche. La franja de visibilidad de cada DSO va del atardecer al amanecer: verde útil, naranja por debajo de 30°, rojo no visible. El punto cardinal es verde, naranja o rojo si a la hora elegida el objeto está libre, a menos de 3° del perfil u oculto (gris sin perfil). La barra cubre la noche de la fecha elegida, desde el final del crepúsculo civil hasta el amanecer; las marcas señalan la noche astronómica. Pulsa ▶ para verla avanzar.",
+                "info_planetarium": "Muestra los planetas y objetos por encima de 30°, también los tapados por tu horizonte personalizado. Sin perfil de horizonte los DSO se ordenan por altura; con perfil, por horas útiles de la noche. La franja de visibilidad de cada DSO va del atardecer al amanecer: verde útil, naranja por debajo de 30°, rojo no visible; las horas útiles cuentan solo la noche astronómica, el crepúsculo aparece atenuado. El punto cardinal es verde, naranja o rojo si a la hora elegida el objeto está libre, a menos de 3° del perfil u oculto (gris sin perfil). La barra cubre la noche de la fecha elegida, desde el final del crepúsculo civil hasta el amanecer; las marcas señalan la noche astronómica. Pulsa ▶ para verla avanzar.",
                 "info_search": "Busca cualquier objeto. La IA conectará con SIMBAD para descargar las coordenadas.",
                 "info_setup": "Si el objeto es más grande que tu sensor, usa Mosaico. La IA dividirá el tiempo nocturno.",
                 "info_smart": "La IA asigna tiempos ideales basados en tus horas de oscuridad y tu tipo de cámara.",
@@ -284,7 +284,7 @@ let lang = localStorage.getItem('ad_lang') || 'it';
                 "gen_report_btn": "生成策略报告", "report_title": "拼接拍摄档案", "copy_report": "复制到剪贴板", "copied": "已复制!", "report_general": "基本信息", "report_strategy": "单面板策略", "report_plan": "曝光计划",
                 "info_pos": "搜索地点或输入坐标。下方显示 Bortle 指数、光污染和未来几晚的情况；右侧地图显示您所在位置的天气预报。",
                 "info_env": "时间轴所选时刻的逐小时天气预报（Open-Meteo 模型）。选择未来日期时，数值为该晚的预报。",
-                "info_planetarium": "显示高于30°的行星和天体，包括被自定义地平线遮挡的天体。没有地平线轮廓时，深空天体按高度排序；有轮廓时，按当晚可用时长排序。每个深空天体的条形图从日落到日出：绿色可用，橙色低于30°，红色不可见。方位标签为绿色、橙色或红色，表示在所选时间天体无遮挡、距轮廓3°以内或被遮挡（无轮廓时为灰色）。滑块覆盖所选日期的夜晚，从民用晨昏蒙影结束到黎明；刻度标出天文夜。按 ▶ 播放。",
+                "info_planetarium": "显示高于30°的行星和天体，包括被自定义地平线遮挡的天体。没有地平线轮廓时，深空天体按高度排序；有轮廓时，按当晚可用时长排序。每个深空天体的条形图从日落到日出：绿色可用，橙色低于30°，红色不可见；可用时长只计算天文夜，晨昏蒙影部分变暗显示。方位标签为绿色、橙色或红色，表示在所选时间天体无遮挡、距轮廓3°以内或被遮挡（无轮廓时为灰色）。滑块覆盖所选日期的夜晚，从民用晨昏蒙影结束到黎明；刻度标出天文夜。按 ▶ 播放。",
                 "info_search": "如果本地数据库没有，系统将连接斯特拉斯堡 (SIMBAD) 获取坐标。",
                 "info_setup": "计算视场。如果目标太大，请选择'拼接'，系统会将黑夜时间分配给各面板。",
                 "info_smart": "系统根据可用黑夜时间自动分配最佳曝光参数。",
@@ -1763,6 +1763,7 @@ let lang = localStorage.getItem('ad_lang') || 'it';
         i18n.it.dso_leg_bar_ok  = "utile (sopra 30° e sopra l'orizzonte)";
         i18n.it.dso_leg_bar_low = "sotto 30°";
         i18n.it.dso_leg_bar_hid = "non visibile";
+        i18n.it.dso_leg_bar_dim = "parte attenuata: crepuscolo, non conteggiato";
         i18n.en.dso_leg_dir     = "Compass point:";
         i18n.en.dso_leg_ok      = "clear (more than 3° above the horizon)";
         i18n.en.dso_leg_edge    = "within 3° of the horizon";
@@ -1772,6 +1773,7 @@ let lang = localStorage.getItem('ad_lang') || 'it';
         i18n.en.dso_leg_bar_ok  = "usable (above 30° and above the horizon)";
         i18n.en.dso_leg_bar_low = "below 30°";
         i18n.en.dso_leg_bar_hid = "not visible";
+        i18n.en.dso_leg_bar_dim = "dimmed part: twilight, not counted";
         i18n.es.dso_leg_dir     = "Punto cardinal:";
         i18n.es.dso_leg_ok      = "libre (más de 3° sobre el horizonte)";
         i18n.es.dso_leg_edge    = "a menos de 3° del horizonte";
@@ -1781,6 +1783,7 @@ let lang = localStorage.getItem('ad_lang') || 'it';
         i18n.es.dso_leg_bar_ok  = "útil (por encima de 30° y del horizonte)";
         i18n.es.dso_leg_bar_low = "por debajo de 30°";
         i18n.es.dso_leg_bar_hid = "no visible";
+        i18n.es.dso_leg_bar_dim = "parte atenuada: crepúsculo, no contado";
         i18n.zh.dso_leg_dir     = "方位标签：";
         i18n.zh.dso_leg_ok      = "无遮挡（高于地平线3°以上）";
         i18n.zh.dso_leg_edge    = "距地平线3°以内";
@@ -1790,6 +1793,7 @@ let lang = localStorage.getItem('ad_lang') || 'it';
         i18n.zh.dso_leg_bar_ok  = "可用（高于30°且高于地平线）";
         i18n.zh.dso_leg_bar_low = "低于30°";
         i18n.zh.dso_leg_bar_hid = "不可见";
+        i18n.zh.dso_leg_bar_dim = "变暗部分：晨昏蒙影，不计入";
 
         // ── Changelog v9.2 (30/11/2026) ─────────────────
         i18n.it.cl_v92_smarttel_title = "Smart telescope";
