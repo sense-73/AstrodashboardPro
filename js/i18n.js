@@ -1736,13 +1736,13 @@ let lang = localStorage.getItem('ad_lang') || 'it';
         i18n.zh.cl_v93_nomifile_title = "更清晰的文件名";
         i18n.zh.cl_v93_nomifile_desc = "导出的文件名包含目标、拍摄日期、相机类型与所用滤镜以及模式，例如 ADP_M42_2026-12-05_MONO-LRGB_Smart.json。适用于 N.I.N.A. 导出和报告。";
         i18n.it.cl_v93_fix_title = "Correzioni";
-        i18n.it.cl_v93_fix_desc = "Il gain impostato dalla camera resta valido quando selezioni un DSO. Nel riepilogo ASIAIR compaiono i nomi dei filtri.";
+        i18n.it.cl_v93_fix_desc = "Il gain impostato dalla camera resta valido quando selezioni un DSO. Nel riepilogo ASIAIR compaiono i nomi dei filtri. Cambiando profilo non si ripetono più la scelta della lingua e della modalità: la lingua resta quella scelta, la modalità (Base o Avanzato) segue il profilo, e i telescopi e le camere personalizzati non spariscono.";
         i18n.en.cl_v93_fix_title = "Fixes";
-        i18n.en.cl_v93_fix_desc = "The gain set from the camera is kept when you select a DSO. The ASIAIR summary now shows the filter names.";
+        i18n.en.cl_v93_fix_desc = "The gain set from the camera is kept when you select a DSO. The ASIAIR summary now shows the filter names. Switching profile no longer asks again for language and mode: the language stays as chosen, Base or Advanced mode follows the profile, and custom telescopes and cameras are no longer lost.";
         i18n.es.cl_v93_fix_title = "Correcciones";
-        i18n.es.cl_v93_fix_desc = "La ganancia fijada por la cámara se mantiene al seleccionar un DSO. El resumen ASIAIR muestra los nombres de los filtros.";
+        i18n.es.cl_v93_fix_desc = "La ganancia fijada por la cámara se mantiene al seleccionar un DSO. El resumen ASIAIR muestra los nombres de los filtros. Al cambiar de perfil ya no se vuelve a pedir el idioma ni el modo: el idioma se mantiene, el modo (Base o Avanzado) sigue al perfil, y los telescopios y cámaras personalizados ya no desaparecen.";
         i18n.zh.cl_v93_fix_title = "问题修复";
-        i18n.zh.cl_v93_fix_desc = "选择深空天体后，根据相机设置的增益会保持不变。ASIAIR 摘要现在显示滤镜名称。";
+        i18n.zh.cl_v93_fix_desc = "选择深空天体后，根据相机设置的增益会保持不变。ASIAIR 摘要现在显示滤镜名称。切换配置文件时不再重新询问语言和模式：语言保持不变，基础或高级模式跟随配置文件，自定义望远镜和相机也不会再丢失。";
 
         i18n.it.cl_v93_carddso_title = "Card DSO più utili";
         i18n.it.cl_v93_carddso_desc = "Ogni card ha una barra della notte, dal tramonto all'alba, con le ore utili per la tua località e il tuo orizzonte. Il punto cardinale diventa verde, arancio o rosso se in quel momento l'oggetto è libero, al limite o nascosto dal tuo orizzonte personalizzato. Con il profilo d'orizzonte le card sono ordinate per ore utili.";

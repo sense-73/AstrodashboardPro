@@ -535,6 +535,57 @@ const ProfileManager = (() => {
     const HORIZON_KEY   = 'adp_horizon_profile'; // chiave orizzonte (horizon.js)
     const EXCLUDE_KEYS  = ['ad_session_date', 'adp_session_date'];
 
+    // ── Chiavi GLOBALI (04/12/2026) ─────────────────────────────
+    // Scelte dell'app e preferenze di visualizzazione: non vengono
+    // salvate nel profilo e il caricamento non le cancella.
+    // Così cambiare profilo non fa ripartire l'onboarding (lingua,
+    // modalità) né riapre il riquadro delle novità.
+    // Le chiavi globali presenti nei profili VECCHI vengono ignorate.
+    const GLOBAL_KEYS = [
+        'ad_lang', 'ad_lang_chosen', 'ad_mode_chosen',
+        'ad_onboarding_complete', 'ad_last_version',
+        'ad_layers_open', 'ad_smart_popup_off',
+        'ad_custom_telescopes', 'ad_custom_cameras'
+    ];
+    const GLOBAL_PREFIXES = ['ad_meteo_', 'ad_lite_'];
+    // Cataloghi di strumenti personalizzati: globali, ma quelli
+    // contenuti in un profilo vengono UNITI al catalogo (per 'nome').
+    const MERGE_KEYS = ['ad_custom_telescopes', 'ad_custom_cameras'];
+    // Modalità Base/Avanzata: segue il profilo; se il profilo non
+    // la contiene (profilo vecchio) resta quella attuale.
+    const MODE_KEY = 'ad_mode_lite';
+
+    function _isGlobal(k) {
+        if (GLOBAL_KEYS.includes(k)) return true;
+        return GLOBAL_PREFIXES.some(p => k.startsWith(p));
+    }
+    // Chiave ad_* che appartiene al profilo
+    function _isProfileKey(k) {
+        return k.startsWith('ad_') && !EXCLUDE_KEYS.includes(k) && !_isGlobal(k);
+    }
+
+    // Unisce al catalogo locale gli strumenti del profilo mancanti
+    function _mergeCatalog(key, raw) {
+        let incoming;
+        try { incoming = JSON.parse(raw); } catch(e) { return; }
+        if (!Array.isArray(incoming) || !incoming.length) return;
+        let current;
+        try { current = JSON.parse(localStorage.getItem(key) || '[]'); } catch(e) { current = []; }
+        if (!Array.isArray(current)) current = [];
+        const nomi = new Set(current.map(x => x && x.nome));
+        let aggiunti = 0;
+        incoming.forEach(x => {
+            if (x && x.nome && !nomi.has(x.nome)) {
+                current.push(x);
+                nomi.add(x.nome);
+                aggiunti++;
+            }
+        });
+        if (aggiunti) {
+            try { localStorage.setItem(key, JSON.stringify(current)); } catch(e) {}
+        }
+    }
+
     // ── Helpers ─────────────────────────────────────────────────
     function _readProfiles() {
         try {
@@ -550,16 +601,14 @@ const ProfileManager = (() => {
     function _snapshot() {
         // 1) Assicura che localStorage sia aggiornato dal DOM
         if (typeof salvaPreferenze === 'function') salvaPreferenze();
-        // 2) Cattura tutte le chiavi ad_*
+        // 2) Cattura le chiavi ad_* del profilo (escluse le globali)
         const data = {};
         Object.keys(localStorage).forEach(k => {
-            if (k.startsWith('ad_') && !EXCLUDE_KEYS.includes(k)) {
+            if (_isProfileKey(k)) {
                 data[k] = localStorage.getItem(k);
             }
         });
-        // 3) Lingua
-        const lang = localStorage.getItem('ad_lang');
-        if (lang) data['ad_lang'] = lang;
+        // 3) (lingua: ora globale, non più nel profilo)
         // 4) Orizzonte personalizzato
         const hz = localStorage.getItem(HORIZON_KEY);
         if (hz) data[HORIZON_KEY] = hz;
@@ -573,20 +622,28 @@ const ProfileManager = (() => {
     // ── Ripristina: sovrascrive lo stato da snapshot + reload ──────
     function _restore(data) {
         if (!data || typeof data !== 'object') return;
-        // 1) Rimuovi tutte le chiavi ad_* correnti (tranne session date)
+        // 0) Modalità Base/Avanzata: se il profilo non la contiene
+        //    (profilo vecchio) si conserva quella attuale
+        const modoAttuale = (data[MODE_KEY] === undefined) ? localStorage.getItem(MODE_KEY) : null;
+        // 1) Rimuovi le chiavi ad_* del profilo corrente
+        //    (restano session date e chiavi globali)
         Object.keys(localStorage).forEach(k => {
-            if (k.startsWith('ad_') && !EXCLUDE_KEYS.includes(k)) {
+            if (_isProfileKey(k)) {
                 localStorage.removeItem(k);
             }
         });
+        if (modoAttuale !== null) localStorage.setItem(MODE_KEY, modoAttuale);
         // Rimuovi orizzonte corrente
         localStorage.removeItem(HORIZON_KEY);
         // Rimuovi nomi filtri NINA correnti
         Object.keys(localStorage).forEach(k => {
             if (k.startsWith('nina_filter_')) localStorage.removeItem(k);
         });
-        // 2) Scrivi le chiavi del profilo
+        // 2) Scrivi le chiavi del profilo; le globali dei profili
+        //    vecchi si ignorano, i cataloghi strumenti si uniscono
         Object.keys(data).forEach(k => {
+            if (MERGE_KEYS.includes(k)) { _mergeCatalog(k, data[k]); return; }
+            if (_isGlobal(k)) return;
             localStorage.setItem(k, data[k]);
         });
         // 3) Ricarica la pagina — il flusso di init normale
