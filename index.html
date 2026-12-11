@@ -3770,8 +3770,15 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
             let savedView    = sessionStorage.getItem('ad_current_view');
             let savedTarget  = sessionStorage.getItem('ad_current_target');
 
-            if (!savedSection || savedSection === 'landing-view') {
-                // Rimani sulla landing page — non fare niente
+            if (!savedSection) {
+                // Nuova visita: se l'onboarding (lingua + modalità) è già stato fatto,
+                // si entra direttamente nel Meteo; al primo accesso resta la landing.
+                // vaiMeteo() e non vaiMeteoConGeoloc(): nessuna richiesta GPS senza un clic.
+                if (localStorage.getItem('ad_lang_chosen') && localStorage.getItem('ad_mode_chosen')) {
+                    setTimeout(() => vaiMeteo(), 50);
+                }
+            } else if (savedSection === 'landing-view') {
+                // L'utente era sulla landing (es. clic sul logo) — rimani lì
             } else if (savedSection === 'dashboard-view' && !savedTarget) {
                 setTimeout(() => {
                     let lv = document.getElementById('landing-view');
