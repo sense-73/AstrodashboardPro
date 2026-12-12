@@ -57,6 +57,32 @@ function _npFinestraBuio(oggi, domani) {
 // ── Calcola l'analisi della notte astronomica ──────────────────────────────────
 // Restituisce un oggetto con categoria, statistiche medie e finestra notturna,
 // oppure null se i dati meteo non sono disponibili.
+// ── Previsione della notte v2 (12/12/2026) ───────────────────────────────────
+// Cause corrette: nubi basse fino al 69% contavano come ora buona, umidità
+// ignorata, ore contate solo "sì/no", seeing usato come veto.
+// 1. Trasparenza = nubi + umidità (≤70% 0; 85% −5; 95% −15; 100% −30).
+// 2. Ore utili frazionarie: 0 a trasparenza 35 → 1 a trasparenza 80 (35 e non 30:
+//    con notti di 11 ore "peggiora a metà" cadeva sul 70% = promettente).
+// 3. Categoria con le soglie di prima (70/50/31%) + qualità: "promettente" solo
+//    con trasparenza media ≥ 70, "perfetta" solo con ≥ 90.
+// 4. Seeing (media pesata sulle ore utili) non più veto: "perfetta" vuole ≥ 4
+//    (≥ 3 sopra 2,5″/px); ≤ 2,5 = "turbolenta" e un livello in meno sotto
+//    1,5″/px, fra 1,5 e 2,5″/px solo se < 1,5, mai sopra 2,5″/px.
+//    Campionamento dal setup (_npGetFov), riserva 1,5″/px.
+// 5. Consigli (max 3, per priorità): orari, umidità, seeing, tipo di nubi, seeing buono.
+//    Con uno smart telescope (_adpSmartAttivo, equipment.js) varianti per umidità,
+//    seeing, cirri e nubi basse: niente fasce, binning o pose di guida.
+const NP_CATEGORIE = ['lascia_perdere', 'non_vale_la_pena', 'incerta', 'promettente', 'perfetta'];
+const NP_SCALA_RISERVA = 1.5;   // ″/px senza setup (come la stella simulata)
+
+function _npPenUmidita(u) {
+    return u <= 70 ? 0
+         : u <= 85 ? (u - 70) / 15 * 5
+         : u <= 95 ? 5 + (u - 85) / 10 * 10
+         :           15 + (Math.min(u, 100) - 95) / 5 * 15;
+}
+function _npFrazioneUtile(transp) { return Math.max(0, Math.min(1, (transp - 35) / 45)); }
+
 function _npAnalisiNotte() {
     if (!datiMeteo || !datiMeteo.time) return null;
 
@@ -73,18 +99,23 @@ function _npAnalisiNotte() {
 
     if (!_npDataValida(nightStart) || !_npDataValida(nightEnd) || nightStart >= nightEnd) return null;
 
-    let oreUtilizzabili = 0, oreTotali = 0;
-    let sumSeeing = 0, sumTransp = 0, sumMoon = 0;
+    const fov   = _npGetFov();
+    const scala = (fov && fov.scala) ? fov.scala : NP_SCALA_RISERVA;
+    const conSetup = !!(fov && fov.scala);
+
+    const ore = [];
+    let sumTransp = 0, sumMoon = 0, sumSeeAll = 0, sumUtili = 0, sumSeeUtili = 0;
 
     for (let i = 0; i < datiMeteo.time.length; i++) {
         const ora = parseMeteoTime(datiMeteo.time[i]);
         if (ora < nightStart || ora > nightEnd) continue;
-        oreTotali++;
 
         const b       = datiMeteo.cloud_cover_low[i]             || 0;
         const m       = datiMeteo.cloud_cover_mid[i]             || 0;
         const a       = datiMeteo.cloud_cover_high[i]            || 0;
         const jet     = datiMeteo.wind_speed_250hPa[i]           || 0;
+        const um      = datiMeteo.relative_humidity_2m
+                        ? (datiMeteo.relative_humidity_2m[i] || 0) : 0;
         const raffica = datiMeteo.wind_gusts_10m
                         ? (datiMeteo.wind_gusts_10m[i] || 0) : 0;
         const li      = datiMeteo.lifted_index
@@ -105,47 +136,126 @@ function _npAnalisiNotte() {
         const penAlte  = a <= 20 ? 0
                        : a <= 50 ? (a - 20) / 30 * 30
                        : 30 + (a - 50) / 50 * 38;
-        const cloudOpacity = Math.min(100, penBasse + penMedie + penAlte);
-        const transp = Math.max(0, 100 - cloudOpacity);
-        sumTransp += transp;
+        // Umidità: aerosol igroscopici, foschia e condensa (v2)
+        const penUm = _npPenUmidita(um);
+        const transp = Math.max(0, 100 - Math.min(100, penBasse + penMedie + penAlte + penUm));
+        const f = _npFrazioneUtile(transp);
 
         // Seeing con formula scientifica (condivisa con weather.js)
         const seeingVal = _calcolaSeeing(jet, raffica, li, cape);
-        sumSeeing += seeingVal;
 
-        // Inquinamento lunare
+        // Inquinamento lunare (solo statistica, non entra nel verdetto)
         const mPos     = SunCalc.getMoonPosition(ora, latCorrente, lonCorrente);
         const moonFrac = SunCalc.getMoonIllumination(ora).fraction;
         const inqL     = mPos.altitude > 0
             ? Math.max(0, Math.round(moonFrac * Math.sin(mPos.altitude) * 100))
             : 0;
-        sumMoon += inqL;
 
-        // Un'ora è "utilizzabile" se il cielo è abbastanza libero e il seeing è almeno discreto
-        if (transp > 55 && seeingVal >= 3) oreUtilizzabili++;
+        sumTransp += transp; sumMoon += inqL; sumSeeAll += seeingVal;
+        sumUtili += f; sumSeeUtili += seeingVal * f;
+        ore.push({ ora, f, um, penBasse, penMedie, penAlte });
     }
 
+    const oreTotali = ore.length;
     if (oreTotali === 0) return null;
 
-    const pct      = Math.round((oreUtilizzabili / oreTotali) * 100);
-    const avgSee   = sumSeeing / oreTotali;
+    const pct       = Math.round((sumUtili / oreTotali) * 100);
+    const avgSee    = sumUtili > 0.01 ? sumSeeUtili / sumUtili : sumSeeAll / oreTotali;
     const avgTransp = Math.round(sumTransp / oreTotali);
-    const avgMoon  = Math.round(sumMoon / oreTotali);
+    const avgMoon   = Math.round(sumMoon / oreTotali);
 
-    // Classificazione in 5 categorie
-    let categoria;
-    if      (pct >= 85 && avgSee >= 4) categoria = 'perfetta';
-    else if (pct >= 70)                categoria = 'promettente';
-    else if (pct >= 50)                categoria = 'incerta';
-    else if (pct >= 31)                categoria = 'non_vale_la_pena';
-    else                               categoria = 'lascia_perdere';
+    // Categoria dalle ore utili, poi i controlli di qualità
+    let c = pct >= 70 ? 3 : pct >= 50 ? 2 : pct >= 31 ? 1 : 0;
+    if (c === 3 && avgTransp < 70) c = 2;
+    const grandeCampo = scala > 2.5, fine = scala < 1.5;
+    if (c === 3 && pct >= 85 && avgTransp >= 90 && avgSee >= (grandeCampo ? 3 : 4)) c = 4;
+    const turbolenta = avgSee <= 2.5;
+    if (turbolenta && (fine || (!grandeCampo && avgSee < 1.5))) c = Math.max(0, c - 1);
+    const categoria = NP_CATEGORIE[c];
 
     return {
         categoria, pct,
         avgSeeing:  Math.round(avgSee * 10) / 10,
         avgTransp,  avgMoon,
-        nightStart, nightEnd
+        nightStart, nightEnd,
+        turbolenta,
+        consigli: _npConsigli(ore, { avgSee, scala, conSetup, categoria, smart: _npSmartTelescope() })
     };
+}
+
+// true se nel Setup è scelto uno smart telescope (funzione di equipment.js)
+function _npSmartTelescope() {
+    try { return (typeof _adpSmartAttivo === 'function') && !!_adpSmartAttivo(); } catch (e) { return false; }
+}
+
+// Testo tradotto con riserva italiana (chiave mancante → testo italiano)
+function _npT(k, it) { const v = (typeof t === 'function') ? t(k) : k; return (v && v !== k) ? v : it; }
+
+function _npOraBreve(d) {
+    const loc = { it: 'it-IT', en: 'en-GB', es: 'es-ES', zh: 'zh-CN' }[lang] || 'it-IT';
+    return d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+}
+
+// Consigli della notte: al massimo 3, in ordine di priorità
+function _npConsigli(ore, ctx) {
+    const out = [];
+    const n = ore.length;
+
+    // 1. Orari: notte buona in una metà e cattiva nell'altra
+    if (n >= 4) {
+        const meta = Math.floor(n / 2);
+        const media = (arr) => arr.reduce((s, o) => s + o.f, 0) / arr.length;
+        const m1 = media(ore.slice(0, meta)), m2 = media(ore.slice(meta));
+        if (m1 >= 0.45 && m1 - m2 >= 0.3) {
+            let k = 0; while (k < n && ore[k].f >= 0.4) k++;              // prima ora che peggiora
+            if (k > 0 && k < n)
+                out.push(_npT('np_cons_inizio', 'Il cielo è migliore a inizio notte, fino alle {ora}: conviene partire presto.').replace('{ora}', _npOraBreve(ore[k].ora)));
+        } else if (m2 >= 0.45 && m2 - m1 >= 0.3) {
+            let k = n - 1; while (k >= 0 && ore[k].f >= 0.4) k--;          // il tratto buono finale inizia dopo k
+            if (k >= 0 && k < n - 1)
+                out.push(_npT('np_cons_fine', 'Il cielo migliora nella seconda parte della notte, dalle {ora}.').replace('{ora}', _npOraBreve(ore[k + 1].ora)));
+        }
+    }
+
+    // 2. Umidità: almeno 2 ore sopra soglia
+    const oreUm = (s) => ore.filter(o => o.um > s).length;
+    if (oreUm(95) >= 2)
+        out.push(_npT('np_cons_nebbia', 'Possibili foschia o nebbia: trasparenza ridotta e condensa molto probabile.'));
+    else if (oreUm(85) >= 2)
+        out.push(ctx.smart
+            ? _npT('np_cons_umido_st', 'Umidità alta: attiva l\'anticondensa del tuo smart telescope, se ne ha uno integrato; altrimenti usa un paraluce o una fascia riscaldante.')
+            : _npT('np_cons_umido', 'Umidità alta: accendi le fasce anticondensa fin dall\'inizio.'));
+
+    // 3. Seeing scarso, in base al campionamento
+    if (ctx.avgSee <= 2.5 && ctx.smart) {
+        out.push(_npT('np_cons_see_st', 'Seeing scarso: stelle un po\' più morbide del solito. Preferisci nebulose e soggetti estesi alle galassie piccole.'));
+    } else if (ctx.avgSee <= 2.5) {
+        let s = ctx.scala < 1.5 ? _npT('np_cons_see_fine', 'Cielo libero ma turbolento: con il tuo campionamento le stelle saranno gonfie. Valuta binning 2×2 o soggetti estesi.')
+              : ctx.scala <= 2.5 ? _npT('np_cons_see_medio', 'Seeing scarso: stelle un po\' più grandi del solito. Allunga le pose di guida (2–4 s).')
+              :                    _npT('np_cons_see_largo', 'Seeing scarso, ma a grande campo incide poco.');
+        if (!ctx.conSetup) s += ' ' + _npT('np_cons_setup', '(configura il setup per un consiglio preciso)');
+        out.push(s);
+    }
+
+    // 4. Tipo di nubi: quale strato pesa di più (se le nubi pesano davvero)
+    const tot = ore.reduce((acc, o) => { acc.b += o.penBasse; acc.m += o.penMedie; acc.a += o.penAlte; return acc; }, { b: 0, m: 0, a: 0 });
+    const penMedia = (tot.b + tot.m + tot.a) / n;
+    if (penMedia >= 10) {
+        if (tot.a > (tot.b + tot.m))
+            out.push(ctx.smart
+                ? _npT('np_cons_cirri_st', 'Velature di cirri: trasparenza variabile e gradienti più forti; se il tuo smart telescope ha un filtro dual-band, conviene usarlo.')
+                : _npT('np_cons_cirri', 'Velature di cirri: trasparenza variabile e gradienti più forti; la banda stretta ne risente meno.'));
+        else if (tot.b >= tot.m && tot.b >= tot.a)
+            out.push(ctx.smart
+                ? _npT('np_cons_basse_st', 'Nubi basse a tratti: lo smart telescope può perdere le stelle e interrompere l\'impilamento. Metti in conto pause.')
+                : _npT('np_cons_basse', 'Nubi basse a tratti: metti in conto interruzioni e qualche posa da scartare.'));
+    }
+
+    // 5. Seeing buono con campionamento fine, nelle notti buone
+    if (ctx.avgSee >= 4 && ctx.conSetup && ctx.scala < 1.5 && (ctx.categoria === 'perfetta' || ctx.categoria === 'promettente'))
+        out.push(_npT('np_cons_see_buono', 'Seeing buono: notte adatta a galassie piccole e dettagli fini.'));
+
+    return out.slice(0, 3);
 }
 
 // ── Seleziona i DSO migliori per la notte ─────────────────────────────────────
@@ -339,6 +449,25 @@ function _npPopolaPopup(analisi, dsoList) {
     document.getElementById('np-categoria').textContent = cfg.label;
     document.getElementById('np-categoria').style.color = cfg.color;
     document.getElementById('np-tagline').textContent   = cfg.tagline;
+    // v2: etichetta "turbolenta" e consigli della notte (creati qui, sotto la frase)
+    if (analisi.turbolenta) document.getElementById('np-categoria').textContent = cfg.label + ' · ' + _npT('np_turbolenta', 'turbolenta');
+    let consEl = document.getElementById('np-consigli');
+    if (!consEl) {
+        consEl = document.createElement('ul');
+        consEl.id = 'np-consigli';
+        consEl.style.cssText = 'list-style:none;margin:10px auto 0;padding:0;max-width:300px;text-align:left;font-size:12px;line-height:1.5;color:#c9d1d9;';
+        const tag = document.getElementById('np-tagline');
+        tag.parentNode.insertBefore(consEl, tag.nextSibling);
+    }
+    consEl.innerHTML = '';
+    (analisi.consigli || []).forEach(txt => {
+        const li = document.createElement('li');
+        li.style.cssText = 'padding-left:14px;position:relative;margin-top:4px;';
+        li.innerHTML = '<span style="position:absolute;left:0;color:' + cfg.color + '">•</span>';
+        li.appendChild(document.createTextNode(txt));
+        consEl.appendChild(li);
+    });
+    consEl.style.display = consEl.children.length ? '' : 'none';
     const badge = document.getElementById('np-badge');
     badge.style.borderColor = cfg.color + '55';
     badge.style.background  = cfg.color + '12';

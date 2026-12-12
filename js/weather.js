@@ -529,7 +529,7 @@
 
         function scaricaDatiPrevisionali() {
             let _meteoRicevuti = false;   // true quando i dati sono arrivati e validi
-            fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latCorrente}&longitude=${lonCorrente}&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_250hPa,wind_speed_10m,wind_direction_10m,temperature_2m,relative_humidity_2m,lifted_index,cape,wind_gusts_10m&forecast_days=3&timezone=auto`)
+            fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latCorrente}&longitude=${lonCorrente}&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_250hPa,wind_direction_250hPa,wind_speed_10m,wind_direction_10m,temperature_2m,relative_humidity_2m,lifted_index,cape,wind_gusts_10m&forecast_days=3&timezone=auto`)
             .then(r => r.text().then(txt => {
                 // Risposta del servizio: errore HTTP, testo non JSON o {"error":true,"reason":...}
                 // Testo vuoto = nessuna risposta reale (es. risposta di ripiego del service worker)
@@ -766,7 +766,8 @@
                     _meteoIcon(_offsetLatLon(latCorrente,lonCorrente,R_NUV*PCT,315),_SVG.medie.paths,_SVG.medie.filled).addTo(layers.medie);
                     _adpDisegnaNubi('alte', _meteoIdx, a);
                     _meteoIcon(_offsetLatLon(latCorrente,lonCorrente,R_NUV*PCT,0),_SVG.alte.paths,_SVG.alte.filled).addTo(layers.alte);
-                    if(jet>50){L.circle([latCorrente,lonCorrente],{radius:R_JET,color:'#ff00ff',fillColor:'#ff00ff',fillOpacity:(jet/200)*0.5,weight:2,dashArray:'10, 10'}).addTo(layers.jet);_meteoIcon(_offsetLatLon(latCorrente,lonCorrente,R_JET*PCT,45),_SVG.jet.paths,_SVG.jet.filled).addTo(layers.jet);}
+                    _adpDisegnaJet(jet, datiMeteo.wind_direction_250hPa ? datiMeteo.wind_direction_250hPa[_meteoIdx] : null, PCT);   // 12/12: particelle (prima: cerchio pieno)
+                    _adpStellaAggiorna(_meteoIdx);   // 12/12: stella simulata sotto la mappa
                     if(inqL>0){L.circle([latCorrente,lonCorrente],{radius:R_LUNA,color:'#ffffaa',fillColor:'#ffffaa',fillOpacity:(inqL/100)*0.4,weight:0}).addTo(layers.luna);_meteoIcon(_offsetLatLon(latCorrente,lonCorrente,R_LUNA*PCT,45),_SVG.luna.paths,_SVG.luna.filled).addTo(layers.luna);}
                     if(um>60){L.circle([latCorrente,lonCorrente],{radius:R_UMID,color:'#00ffff',fillColor:'#00ffff',fillOpacity:((um-60)/100)*0.5,weight:1,dashArray:'5, 5'}).addTo(layers.umidita);_meteoIcon(_offsetLatLon(latCorrente,lonCorrente,R_UMID*PCT,45),_SVG.umidita.paths,_SVG.umidita.filled).addTo(layers.umidita);}
                     // Layer vento (unificato con ramo giorno corrente)
@@ -858,10 +859,8 @@
             _adpDisegnaNubi('alte', i, a);
             _meteoIcon(_offsetLatLon(latCorrente, lonCorrente, R_NUV*PCT, 0), _SVG.alte.paths, _SVG.alte.filled).addTo(layers.alte);
 
-            if (jet > 50) {
-                L.circle([latCorrente, lonCorrente], { radius: R_JET, color: '#ff00ff', fillColor: '#ff00ff', fillOpacity: (jet/200)*0.5, weight: 2, dashArray: '10, 10' }).addTo(layers.jet);
-                _meteoIcon(_offsetLatLon(latCorrente, lonCorrente, R_JET*PCT, 45), _SVG.jet.paths, _SVG.jet.filled).addTo(layers.jet);
-            }
+            _adpDisegnaJet(jet, datiMeteo.wind_direction_250hPa ? datiMeteo.wind_direction_250hPa[i] : null, PCT);   // 12/12: particelle (prima: cerchio pieno)
+            _adpStellaAggiorna(i);   // 12/12: stella simulata sotto la mappa
             if (inqL > 0) {
                 L.circle([latCorrente, lonCorrente], { radius: R_LUNA, color: '#ffffaa', fillColor: '#ffffaa', fillOpacity: (inqL/100)*0.4, weight: 0 }).addTo(layers.luna);
                 _meteoIcon(_offsetLatLon(latCorrente, lonCorrente, R_LUNA*PCT, 45), _SVG.luna.paths, _SVG.luna.filled).addTo(layers.luna);
@@ -1421,6 +1420,427 @@
             else { _adpOverlay[n].setUrl(url); _adpOverlay[n].setBounds(b); }
             if (!layers[n].hasLayer(_adpOverlay[n])) layers[n].addLayer(_adpOverlay[n]);   // cambiaOraMeteo svuota i gruppi a ogni ora
             _adpCerchio();
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  JET STREAM 250 hPa — particelle nel cerchio di 42 km (12/12/2026)
+        //  · Velocità e direzione a 250 hPa nel punto (richiesta principale).
+        //  · Sotto 50 km/h nulla (soglia invariata); bordo tratteggiato e icona
+        //    come prima, senza riempimento.
+        //  · Fasce (tabella seeing in quota): < 72 basso, 72–126 moderato,
+        //    126–180 elevato, > 180 km/h severo → colore della scia.
+        //  · Copertura crescente da 50 a 180 km/h (numero, opacità, scia,
+        //    spessore): più jet = visuale più ostacolata.
+        //  · 500 particelle su PC, 300 su smartphone (max-width 768px).
+        //  · Un'istanza sola: al cambio d'ora (anche nel play) le scie restano.
+        //  · Ferma con livello spento, scheda nascosta o mappa non visibile;
+        //    con "riduci movimento" scie ferme. Senza direzione: solo cerchio.
+        // ══════════════════════════════════════════════════════════════
+        const _ADP_JET_R = 42000;                                            // m, come R_JET
+        const _ADP_JET_COL = ['#85B7EB', '#5DCAA5', '#FAC775', '#F0997B'];   // < 72, 72–126, 126–180, > 180 km/h
+        let _adpJetLayer = null;
+
+        function _adpJetFascia(jet) { return jet < 72 ? 0 : jet < 126 ? 1 : jet < 180 ? 2 : 3; }
+
+        const _AdpJetParticelle = L.Layer.extend({
+            initialize: function () {
+                this._jet = 0; this._dir = 0; this._lat = null; this._lon = null;
+                this._p = []; this._timer = null; this._timerRaf = false;
+                this._canvas = null; this._ctx = null; this._geo = ''; this._dpr = 1; this._n = 0;
+                this._W = 0; this._H = 0; this._cx = 0; this._cy = 0; this._r = 0;
+                this._fermo = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            },
+            // 0 a 50 km/h, 1 da 180 km/h in su
+            _t: function () { return Math.max(0, Math.min(1, (this._jet - 50) / 130)); },
+            _quante: function () {
+                const max = (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) ? 300 : 500;
+                return Math.round(60 + this._t() * (max - 60));
+            },
+            imposta: function (lat, lon, jet, dir) {
+                const altroLuogo = (lat !== this._lat || lon !== this._lon);
+                this._lat = lat; this._lon = lon; this._jet = jet; this._dir = dir;
+                if (altroLuogo) { this._p = []; this._geo = ''; }
+                if (this._map) { this._geometria(); this._riempi(); if (this._fermo) this._disegnaFermo(); }
+                return this;
+            },
+            getEvents: function () {
+                return { zoomstart: this._nascondi, zoomend: this._ricalcola, moveend: this._ricalcola, viewreset: this._ricalcola, resize: this._ricalcola };
+            },
+            onAdd: function (map) {
+                if (!this._canvas) {
+                    this._canvas = L.DomUtil.create('canvas', 'adp-jet-canvas');
+                    this._canvas.style.position = 'absolute';
+                    this._canvas.style.pointerEvents = 'none';
+                    this._ctx = this._canvas.getContext('2d');
+                }
+                map.getPane('overlayPane').appendChild(this._canvas);
+                this._canvas.style.visibility = '';
+                this._geometria();
+                this._riempi();
+                if (this._fermo) this._disegnaFermo(); else this._avvia();
+            },
+            onRemove: function () {
+                this._ferma();
+                if (this._canvas && this._canvas.parentNode) this._canvas.parentNode.removeChild(this._canvas);
+            },
+            _nascondi: function () { if (this._canvas) this._canvas.style.visibility = 'hidden'; },
+            _ricalcola: function () {
+                if (!this._map || !this._canvas) return;
+                this._canvas.style.visibility = '';
+                this._geometria();
+                this._riempi();
+                if (this._fermo) this._disegnaFermo();
+            },
+            // Canvas grande quanto la mappa visibile, cerchio in coordinate del canvas.
+            // Se la vista non cambia (es. cambio d'ora) le scie restano.
+            _geometria: function () {
+                const map = this._map, size = map.getSize();
+                const tl = map.containerPointToLayerPoint([0, 0]);
+                const c = map.latLngToContainerPoint([this._lat, this._lon]);
+                const n = map.latLngToContainerPoint(_offsetLatLon(this._lat, this._lon, _ADP_JET_R, 0));
+                const r = Math.max(1, c.y - n.y);
+                const chiave = [size.x, size.y, Math.round(tl.x), Math.round(tl.y), Math.round(c.x), Math.round(c.y), Math.round(r), map.getZoom()].join(',');
+                L.DomUtil.setPosition(this._canvas, tl);
+                if (chiave === this._geo) return;
+                this._geo = chiave;
+                const dpr = window.devicePixelRatio || 1;
+                this._dpr = dpr;
+                this._W = size.x; this._H = size.y; this._cx = c.x; this._cy = c.y; this._r = r;
+                this._canvas.width = Math.round(size.x * dpr); this._canvas.height = Math.round(size.y * dpr);
+                this._canvas.style.width = size.x + 'px'; this._canvas.style.height = size.y + 'px';
+                this._ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                this._p = [];                                                    // vista cambiata: particelle nuove
+            },
+            // Nuova particella nella parte visibile del cerchio
+            _nuova: function (p) {
+                const x0 = Math.max(0, this._cx - this._r), x1 = Math.min(this._W, this._cx + this._r);
+                const y0 = Math.max(0, this._cy - this._r), y1 = Math.min(this._H, this._cy + this._r);
+                p = p || {};
+                p.ok = false;
+                if (x1 > x0 && y1 > y0) {
+                    for (let k = 0; k < 20; k++) {
+                        const x = x0 + Math.random() * (x1 - x0), y = y0 + Math.random() * (y1 - y0);
+                        if (Math.hypot(x - this._cx, y - this._cy) <= this._r) { p.x = x; p.y = y; p.ok = true; break; }
+                    }
+                }
+                p.eta = 0; p.max = 50 + Math.random() * 70; p.k = 0.85 + Math.random() * 0.3;
+                return p;
+            },
+            _riempi: function () {
+                const n = this._quante();
+                while (this._p.length < n) { const p = this._nuova(); p.eta = Math.floor(Math.random() * p.max); this._p.push(p); }
+                this._p.length = n;
+            },
+            _passo: function () {
+                const a = (this._dir + 180) * Math.PI / 180, sp = 0.4 + this._jet * 0.012;
+                return [Math.sin(a) * sp, -Math.cos(a) * sp];                  // il vento arriva da _dir, le particelle vanno verso _dir+180°
+            },
+            _stile: function (ctx) {
+                const t = this._t();
+                ctx.strokeStyle = _ADP_JET_COL[_adpJetFascia(this._jet)];
+                ctx.globalAlpha = 0.25 + 0.6 * t;
+                ctx.lineWidth = 1 + 1.2 * t;
+                ctx.lineCap = 'round';
+            },
+            _clip: function (ctx) { ctx.beginPath(); ctx.arc(this._cx, this._cy, this._r, 0, 2 * Math.PI); ctx.clip(); },
+            _visibile: function () {
+                return this._map && !document.hidden && this._map.getContainer().offsetParent !== null;
+            },
+            _avvia: function () {
+                this._ferma();
+                const giro = () => {
+                    if (!this._map) return;
+                    if (!this._visibile()) {                                    // sezione nascosta o scheda in background: controlla ogni mezzo secondo
+                        this._timerRaf = false; this._timer = setTimeout(giro, 500); return;
+                    }
+                    if (!this._W || !this._H) this._ricalcola();                // mappa diventata visibile dopo essere stata nascosta
+                    this._fotogramma();
+                    this._timerRaf = true; this._timer = requestAnimationFrame(giro);
+                };
+                this._timerRaf = true; this._timer = requestAnimationFrame(giro);
+            },
+            _ferma: function () {
+                if (this._timer != null) { if (this._timerRaf) cancelAnimationFrame(this._timer); else clearTimeout(this._timer); }
+                this._timer = null;
+            },
+            _fotogramma: function () {
+                const ctx = this._ctx, t = this._t();
+                ctx.save();
+                ctx.globalCompositeOperation = 'destination-out';              // le scie sfumano: più jet, scia più lunga
+                ctx.fillStyle = 'rgba(0,0,0,' + (0.11 - 0.075 * t) + ')';
+                ctx.fillRect(0, 0, this._W, this._H);
+                ctx.restore();
+                if (++this._n % 60 === 0) this._pulisci(0.11 - 0.075 * t);
+                if (!this._p.length) return;
+                const v = this._passo();
+                ctx.save();
+                this._clip(ctx);
+                this._stile(ctx);
+                ctx.beginPath();
+                for (const p of this._p) {
+                    if (!p.ok) { this._nuova(p); continue; }
+                    const nx = p.x + v[0] * p.k, ny = p.y + v[1] * p.k;
+                    ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny);
+                    p.x = nx; p.y = ny; p.eta++;
+                    if (p.eta > p.max || Math.hypot(p.x - this._cx, p.y - this._cy) > this._r) this._nuova(p);
+                }
+                ctx.stroke();
+                ctx.restore();
+            },
+            // La sfumatura a 8 bit non arriva mai a zero: senza pulizia restano
+            // scie fantasma (alpha ~10–30) che velano il cerchio. Circa una volta
+            // al secondo azzera i pixel sotto la soglia, solo nel riquadro del cerchio.
+            _pulisci: function (sfuma) {
+                const d = this._dpr, soglia = Math.ceil(1.2 / sfuma);
+                const x0 = Math.max(0, Math.floor((this._cx - this._r) * d)), x1 = Math.min(this._canvas.width, Math.ceil((this._cx + this._r) * d));
+                const y0 = Math.max(0, Math.floor((this._cy - this._r) * d)), y1 = Math.min(this._canvas.height, Math.ceil((this._cy + this._r) * d));
+                if (x1 <= x0 || y1 <= y0) return;
+                const img = this._ctx.getImageData(x0, y0, x1 - x0, y1 - y0), px = img.data;
+                for (let i = 3; i < px.length; i += 4) {
+                    if (px[i] && px[i] < soglia) { px[i - 3] = px[i - 2] = px[i - 1] = px[i] = 0; }
+                }
+                this._ctx.putImageData(img, x0, y0);
+            },
+            // "Riduci movimento": scie ferme, ridisegnate solo quando cambiano dati o vista
+            _disegnaFermo: function () {
+                if (!this._ctx) return;
+                const ctx = this._ctx, v = this._passo(), L0 = 14;
+                ctx.clearRect(0, 0, this._W, this._H);
+                ctx.save();
+                this._clip(ctx);
+                this._stile(ctx);
+                ctx.beginPath();
+                for (const p of this._p) {
+                    if (!p.ok) continue;
+                    ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + v[0] * p.k * L0, p.y + v[1] * p.k * L0);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+        });
+
+        // Disegna il livello jet per l'ora scelta (chiamata da cambiaOraMeteo, entrambi i rami)
+        function _adpDisegnaJet(jet, dir, pct) {
+            if (!layers || !layers.jet || !(jet > 50)) return;
+            L.circle([latCorrente, lonCorrente], { radius: _ADP_JET_R, color: '#ff00ff', fill: false, weight: 2, dashArray: '10, 10', interactive: false }).addTo(layers.jet);
+            _meteoIcon(_offsetLatLon(latCorrente, lonCorrente, _ADP_JET_R * pct, 45), _SVG.jet.paths, _SVG.jet.filled).addTo(layers.jet);
+            if (dir == null || isNaN(dir)) return;                              // dato mancante: nessuna direzione inventata
+            if (!_adpJetLayer) _adpJetLayer = new _AdpJetParticelle();
+            _adpJetLayer.imposta(latCorrente, lonCorrente, jet, dir);
+            layers.jet.addLayer(_adpJetLayer);                                  // cambiaOraMeteo svuota i gruppi a ogni ora
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  STELLA SIMULATA — banda sotto la mappa meteo (12/12/2026)
+        //  · Due stelle: "Istante" (ribolle, velocità ∝ jet) e "Posa lunga"
+        //    (profilo di Moffat). Clic su una stella: Pixel ↔ Sfumata (scelta
+        //    ricordata in 'ad_stella_vista'); la sfumata interpola gli stessi pixel.
+        //  · Campo fisso di 16″: i pixel visibili dipendono dal campionamento del
+        //    setup salvato (come _npGetFov), riserva 1,5″/px con "Configura il setup".
+        //  · FWHM = √(seeing² + diffrazione²). Seeing 5…1 → 1,2/1,8/2,5/3,5/4,5″
+        //    (conversione indicativa); diffrazione 1,03 λ/D a 550 nm se è nota l'apertura.
+        //  · Umidità: oltre 60% stella più debole e fondo più chiaro, oltre 80%
+        //    alone, da 90% avviso condensa (effetto illustrativo sulla trasparenza).
+        //  · Segue l'ora della mappa (slider e play); testi da i18n con riserva italiana.
+        //  · Animazione solo se la banda è visibile; "riduci movimento" = istante fermo.
+        // ══════════════════════════════════════════════════════════════
+        const _ADP_ST_SEE   = { 1: 4.5, 2: 3.5, 3: 2.5, 4: 1.8, 5: 1.2 };   // ″ per punteggio di seeing
+        const _ADP_ST_CAMPO = 16;                                          // ″ di cielo nella finestra
+        const _ADP_ST_RIS   = 1.5;                                         // ″/px senza setup
+        const _adpSt = { el: null, timer: null, vista: 'pixel', dati: null, tt: { x: 0, y: 0 }, sk: [],
+                         fermo: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) };
+        try { if (localStorage.getItem('ad_stella_vista') === 'sfumata') _adpSt.vista = 'sfumata'; } catch (e) {}
+        for (let k = 0; k < 7; k++) _adpSt.sk.push({ a: Math.random() * 6.283, r: Math.random(), w: (Math.random() - 0.5) * 2 });
+
+        // Traduzione con riserva italiana (la chiave mancante non compare a schermo)
+        function _adpStT(k, it) { const v = (typeof t === 'function') ? t(k) : k; return (v && v !== k) ? v : it; }
+        function _adpStNum(x, d) { const s = x.toFixed(d); return (lang === 'it' || lang === 'es') ? s.replace('.', ',') : s; }
+
+        // Campionamento e apertura dal setup salvato (stessa lettura di night_popup.js)
+        function _adpStSetup() {
+            let inst = {};
+            try { inst = JSON.parse(localStorage.getItem('ad_instrument') || '{}') || {}; } catch (e) { inst = {}; }
+            const fov = (typeof _npGetFov === 'function') ? _npGetFov() : null;
+            const ap  = parseFloat(inst['aperture']) || 0;                   // mm
+            return { scala: (fov && fov.scala) ? fov.scala : null, apertura: ap };
+        }
+
+        function _adpStCrea() {
+            if (_adpSt.el) return _adpSt.el;
+            // Fuori da .adp-map-wrap: quel contenitore è position:relative e ancora
+            // pannello dei livelli (top/bottom) e pillola del seeing (bottom); dentro,
+            // la banda li allungherebbe e li sposterebbe sopra di sé.
+            const leg = document.getElementById('lp-legend');
+            const wrap = leg ? (leg.closest('.adp-map-wrap') || leg) : null;
+            if (!wrap || !wrap.parentNode) return null;
+            if (!document.getElementById('adp-stella-css')) {
+                const st = document.createElement('style');
+                st.id = 'adp-stella-css';
+                st.textContent =
+                    '#adp-stella-band{display:none;margin-top:10px;padding:12px 14px;background:#0d1117;border:1px solid #30363d;border-radius:8px;color:#e6edf3;font-size:13px;' +
+                    'grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center}' +
+                    '#adp-stella-band .st-stelle{display:flex;gap:10px}' +
+                    '#adp-stella-band canvas{width:92px;height:92px;border-radius:6px;border:1px solid #30363d;display:block;cursor:pointer;background:#000}' +
+                    '#adp-stella-band .st-lb{font-size:11px;color:#8b949e;text-align:center;margin-top:4px}' +
+                    '#adp-stella-band .st-k{color:#8b949e}' +
+                    '#adp-stella-band .st-chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px}' +
+                    '#adp-stella-band .st-fat div{line-height:1.7}' +
+                    '@media (max-width:700px){#adp-stella-band{grid-template-columns:minmax(0,1fr);gap:10px}#adp-stella-band .st-stelle{justify-content:center}}';
+                document.head.appendChild(st);
+            }
+            const el = document.createElement('div');
+            el.id = 'adp-stella-band';
+            el.innerHTML =
+                '<div class="st-stelle">' +
+                  '<div><canvas id="adp-st-ist"></canvas><div class="st-lb" id="adp-st-lb-ist"></div></div>' +
+                  '<div><canvas id="adp-st-posa"></canvas><div class="st-lb" id="adp-st-lb-posa"></div></div>' +
+                '</div>' +
+                '<div>' +
+                  '<div id="adp-st-tit" style="font-size:11px;color:#8b949e;margin-bottom:2px"></div>' +
+                  '<div id="adp-st-fwhm" style="font-size:20px;font-weight:600"></div>' +
+                  '<div style="margin-top:4px"><span class="st-chip" id="adp-st-esito"></span> <span class="st-chip" id="adp-st-vista" style="background:rgba(187,134,252,0.18);color:#bb86fc"></span></div>' +
+                  '<div id="adp-st-setup" style="font-size:11px;color:#8b949e;margin-top:6px"></div>' +
+                '</div>' +
+                '<div class="st-fat">' +
+                  '<div id="adp-st-see"></div><div id="adp-st-jet"></div><div id="adp-st-um"></div>' +
+                  '<div id="adp-st-nota" style="font-size:11px;color:#8b949e"></div>' +
+                '</div>';
+            wrap.parentNode.insertBefore(el, wrap.nextSibling);
+            const cambia = () => {
+                _adpSt.vista = _adpSt.vista === 'pixel' ? 'sfumata' : 'pixel';
+                try { localStorage.setItem('ad_stella_vista', _adpSt.vista); } catch (e) {}
+                _adpStTesti(); _adpStDisegnaPosa(); _adpStDisegnaIstante();
+            };
+            el.querySelector('#adp-st-ist').addEventListener('click', cambia);
+            el.querySelector('#adp-st-posa').addEventListener('click', cambia);
+            _adpSt.el = el;
+            return el;
+        }
+
+        // Chiamata da cambiaOraMeteo (entrambi i rami) con l'indice orario della mappa
+        function _adpStellaAggiorna(idx) {
+            const el = _adpStCrea();
+            if (!el || !datiMeteo || !datiMeteo.time || datiMeteo.time[idx] == null) return;
+            const v = (arr) => (datiMeteo[arr] && datiMeteo[arr][idx] != null) ? datiMeteo[arr][idx] : 0;
+            const jet = v('wind_speed_250hPa'), um = v('relative_humidity_2m');
+            const see = _calcolaSeeing(jet, v('wind_gusts_10m'), v('lifted_index'), v('cape'));
+            const su = _adpStSetup();
+            const scala = su.scala || _ADP_ST_RIS;
+            const diff = su.apertura ? 1.03 * 550e-9 / (su.apertura / 1000) * 206265 : 0;
+            const seeArc = _ADP_ST_SEE[see] || 2.5;
+            _adpSt.dati = { idx, jet, um, see, seeArc, scala, conSetup: !!su.scala, diff,
+                            fwhm: Math.sqrt(seeArc * seeArc + diff * diff),
+                            n: Math.max(3, Math.min(48, Math.round(_ADP_ST_CAMPO / scala))) };
+            el.style.display = 'grid';
+            _adpStTesti();
+            _adpStDisegnaPosa();
+            _adpStDisegnaIstante();
+            if (!_adpSt.fermo && !_adpSt.timer) _adpStAnima();
+        }
+
+        function _adpStTesti() {
+            const d = _adpSt.dati; if (!d) return;
+            const $ = (id) => document.getElementById(id);
+            $('adp-st-lb-ist').textContent  = _adpStT('stella_istante', 'Istante');
+            $('adp-st-lb-posa').textContent = _adpStT('stella_posa', 'Posa lunga');
+            const tip = _adpStT('stella_clic', 'Clic: vista a pixel o sfumata');
+            $('adp-st-ist').title = tip; $('adp-st-posa').title = tip;
+            // Titolo con data e ora della mappa
+            let quando = '';
+            try {
+                const o = parseMeteoTime(datiMeteo.time[d.idx]);
+                const loc = { it: 'it-IT', en: 'en-GB', es: 'es-ES', zh: 'zh-CN' }[lang] || 'it-IT';
+                quando = o.toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' +
+                         o.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+            } catch (e) {}
+            $('adp-st-tit').textContent = _adpStT('stella_titolo', 'La stella nel tuo cielo') + (quando ? ' · ' + quando : '');
+            const fp = d.fwhm / d.scala;
+            $('adp-st-fwhm').innerHTML = 'FWHM ' + _adpStNum(d.fwhm, 1) + '″ <span style="font-size:14px;color:#8b949e;font-weight:400">· ' + _adpStNum(fp, 1) + ' px</span>';
+            const es = $('adp-st-esito');
+            if (fp < 2)        { es.textContent = _adpStT('stella_sotto', 'Sottocampionata'); es.style.background = 'rgba(255,204,0,0.15)'; es.style.color = '#ffcc00'; }
+            else if (fp > 3.5) { es.textContent = _adpStT('stella_sopra', 'Sovracampionata'); es.style.background = 'rgba(255,136,68,0.15)'; es.style.color = '#ff8844'; }
+            else               { es.textContent = _adpStT('stella_ok', 'Campionamento ok'); es.style.background = 'rgba(68,221,136,0.15)'; es.style.color = '#44dd88'; }
+            $('adp-st-vista').textContent = _adpSt.vista === 'pixel' ? _adpStT('stella_pixel', 'Pixel') : _adpStT('stella_sfumata', 'Sfumata');
+            $('adp-st-setup').textContent = d.conSetup
+                ? _adpStT('stella_campionamento', 'Campionamento del setup') + ': ' + _adpStNum(d.scala, 2) + '″/px'
+                : _adpStNum(d.scala, 1) + '″/px · ' + _adpStT('stella_setup', 'Configura il setup per la tua stella');
+            // Fattori: seeing, jet (fasce della tabella), umidità
+            $('adp-st-see').innerHTML = '<span class="st-k">' + _adpStT('stella_seeing', 'Seeing') + '</span> ' + d.see + '/5 · ' +
+                _adpStT('stella_see_desc', 'stella di circa') + ' ' + _adpStNum(d.seeArc, 1) + '″';
+            const fj = _adpJetFascia(d.jet);
+            const jd = [_adpStT('stella_jet_0', 'tremolio lieve'), _adpStT('stella_jet_1', 'tremolio moderato'),
+                        _adpStT('stella_jet_2', 'tremolio forte'), _adpStT('stella_jet_3', 'tremolio molto forte')][fj];
+            $('adp-st-jet').innerHTML = '<span class="st-k">' + _adpStT('stella_jet', 'Jet') + '</span> <span style="color:' + _ADP_JET_COL[fj] + '">' +
+                Math.round(d.jet) + ' km/h</span> · ' + jd;
+            const ud = d.um >= 90 ? _adpStT('stella_um_3', 'rischio condensa, trasparenza ridotta')
+                     : d.um > 80  ? _adpStT('stella_um_2', 'trasparenza ridotta, possibile alone')
+                     : d.um > 60  ? _adpStT('stella_um_1', 'trasparenza lievemente ridotta')
+                     :              _adpStT('stella_um_0', 'trasparenza buona');
+            $('adp-st-um').innerHTML = '<span class="st-k">' + _adpStT('stella_um', 'Umidità') + '</span> ' + Math.round(d.um) + '% · ' + ud;
+            $('adp-st-nota').textContent = _adpStT('stella_nota', 'Stima indicativa: guida, inseguimento e fuoco esclusi, il FWHM reale sarà un po\' più alto.');
+        }
+
+        // Disegna N×N pixel del sensore: ogni pixel integra il profilo su 3×3 sottocampioni
+        function _adpStPixel(cv, fn) {
+            const d = _adpSt.dati, n = d.n, sc = d.scala, u = d.um;
+            const tr = 1 - Math.max(0, u - 60) / 40 * 0.55;                  // trasparenza
+            const bk = 0.03 + Math.max(0, u - 60) / 40 * 0.14;               // fondo cielo
+            const ha = u > 80 ? 0.10 * (u - 80) / 20 : 0;                    // alone
+            const sHa = Math.pow(d.fwhm * 2.2 / 2.355, 2);
+            if (cv.width !== n) { cv.width = n; cv.height = n; }
+            cv.style.imageRendering = _adpSt.vista === 'pixel' ? 'pixelated' : 'auto';
+            const g = cv.getContext('2d'), img = g.createImageData(n, n), px = img.data;
+            for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+                let s = 0;
+                for (let sy = 0; sy < 3; sy++) for (let sx = 0; sx < 3; sx++) {
+                    const X = ((x + (sx + 0.5) / 3) - n / 2) * sc, Y = ((y + (sy + 0.5) / 3) - n / 2) * sc;
+                    s += fn(X, Y);
+                    if (ha) s += ha * Math.exp(-(X * X + Y * Y) / (2 * sHa));
+                }
+                const val = s / 9 * tr + bk, k = (y * n + x) * 4, c = Math.round(255 * Math.min(1, Math.pow(val, 0.6)));
+                px[k] = c; px[k + 1] = c; px[k + 2] = Math.min(255, c + 6); px[k + 3] = 255;
+            }
+            g.putImageData(img, 0, 0);
+        }
+
+        function _adpStDisegnaPosa() {
+            const d = _adpSt.dati, cv = document.getElementById('adp-st-posa'); if (!d || !cv) return;
+            const b = 4.765, a = d.fwhm / (2 * Math.sqrt(Math.pow(2, 1 / b) - 1)); // Moffat β = 4,765
+            _adpStPixel(cv, (X, Y) => Math.pow(1 + (X * X + Y * Y) / (a * a), -b));
+        }
+
+        // Istante: macchie (speckle) larghe quanto la diffrazione, sparse nel disco del seeing
+        function _adpStDisegnaIstante() {
+            const d = _adpSt.dati, cv = document.getElementById('adp-st-ist'); if (!d || !cv) return;
+            const sr = d.seeArc / 2, cs = Math.max(d.diff, 0.45) / 2.355, cs2 = 2 * cs * cs, tt = _adpSt.tt, sk = _adpSt.sk;
+            // Stesso flusso totale della posa lunga (Moffat: π a²/(β−1)), diviso fra le macchie
+            const b = 4.765, a = d.fwhm / (2 * Math.sqrt(Math.pow(2, 1 / b) - 1));
+            const peso = (Math.PI * a * a / (b - 1)) / (sk.length * Math.PI * cs2);
+            _adpStPixel(cv, (X, Y) => {
+                let s = 0;
+                for (const p of sk) {
+                    const dx = X - (tt.x + Math.cos(p.a) * p.r * sr), dy = Y - (tt.y + Math.sin(p.a) * p.r * sr);
+                    s += Math.exp(-(dx * dx + dy * dy) / cs2);
+                }
+                return s * peso;
+            });
+        }
+
+        function _adpStAnima() {
+            const giro = () => {
+                const d = _adpSt.dati, el = _adpSt.el;
+                if (!d || !el || document.hidden || el.offsetParent === null) { _adpSt.timer = setTimeout(giro, 500); return; }
+                const v = 0.02 + Math.min(d.jet, 250) / 250 * 0.25, sr = d.seeArc / 2;   // più jet = ribolle più in fretta
+                _adpSt.tt.x = (_adpSt.tt.x + (Math.random() - 0.5) * v * sr) * 0.92;
+                _adpSt.tt.y = (_adpSt.tt.y + (Math.random() - 0.5) * v * sr) * 0.92;
+                for (const p of _adpSt.sk) {
+                    p.a += p.w * v * 0.8;
+                    p.r = Math.min(1, Math.max(0.05, p.r + (Math.random() - 0.5) * v));
+                }
+                _adpStDisegnaIstante();
+                _adpSt.timer = setTimeout(giro, 40);                           // ~25 fotogrammi al secondo
+            };
+            _adpSt.timer = setTimeout(giro, 40);
         }
 
         // ── Cerchio tratteggiato "25 km" (il tuo cielo) ──

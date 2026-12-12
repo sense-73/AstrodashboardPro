@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AstroDashboardPRO v9.3 - Global Edition</title>
+    <title>AstroDashboardPRO v9.4 - Global Edition</title>
     
     <link rel="manifest" href="manifest.json?v=3">
     <meta name="theme-color" content="#121212">
@@ -657,7 +657,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6l0 13" /><path d="M12 6l0 13" /><path d="M21 6l0 13" /></svg>
                     <span class="nav-manual-text" data-i18n="manual_btn" style="letter-spacing:.3px;">Guida</span>
                 </button>
-                <button onclick="mostraChangelogManuale()" title="Versione & novità" data-i18n-title="tt_version" class="nav-version-btn" style="background:rgba(196,154,60,0.08); border:1px solid rgba(196,154,60,0.3); border-radius:5px; padding:3px 8px; color:#c49a3c; font-size:10px; font-weight:700; cursor:pointer; flex-shrink:0; letter-spacing:.5px;">v9.3</button>
+                <button onclick="mostraChangelogManuale()" title="Versione & novità" data-i18n-title="tt_version" class="nav-version-btn" style="background:rgba(196,154,60,0.08); border:1px solid rgba(196,154,60,0.3); border-radius:5px; padding:3px 8px; color:#c49a3c; font-size:10px; font-weight:700; cursor:pointer; flex-shrink:0; letter-spacing:.5px;">v9.4</button>
             </div>
         </div>
 
@@ -829,7 +829,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                 <a href="https://www.paypal.com/donate/?business=enrico.salis%40gmail.com&currency_code=EUR" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#003087,#009cde); border:none; border-radius:6px; padding:6px 14px; color:#fff; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px; text-decoration:none; transition:opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c1.379 3.53-.923 7.947-6.712 7.947H11.23l-1.332 8.453h3.288c.524 0 .968-.382 1.05-.9l.87-5.505h2.163c4.298 0 7.066-2.076 7.953-6.36.41-1.99.073-3.466-.8-4.094z"/></svg>
                     <span data-i18n="support_btn">Supporta il progetto</span>                </a>
-                <span style="font-size:14px; color:#3d4852;">v9.3</span>
+                <span style="font-size:14px; color:#3d4852;">v9.4</span>
             </div>
         </div>
 
@@ -1944,17 +1944,18 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                 <h3><svg width="28" height="28" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M9.608 17.682c-2.558 -.71 -4.76 -2.603 -6.608 -5.682c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/><path d="M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138"/></svg> Analisi Notturna: la notte in un colpo d'occhio</h3>
                 <p>All'apertura dell'app, appena i dati meteo sono caricati, un popup ti dice subito se la notte merita. In pochi secondi sai se preparare l'attrezzatura o rimandare, senza leggere mappe e grafici ora per ora. Compare dopo la scelta di lingua e modalità, solo se hai già una posizione salvata. Analizza la notte astronomica (dal buio completo all'alba astronomica) della data di sessione.</p>
                 <ul>
-                    <li><strong>Giudizio in 5 livelli:</strong> l'app conta le ore <em>utilizzabili</em>, cioè con trasparenza oltre il 55% e seeing almeno 3/5, e le confronta con quelle della notte.
+                    <li><strong>Giudizio in 5 livelli:</strong> ogni ora della notte vale da 0 a 1 secondo la trasparenza: piena con cielo limpido, zero con cielo coperto, una frazione con nubi sparse o umidità alta. La somma, rapportata alle ore della notte, dà la percentuale di notte utile.
                         <ul>
-                            <li><em>Condizioni Perfette</em>: almeno l'85% delle ore e seeing medio da 4/5 in su;</li>
-                            <li><em>Nottata Promettente</em>: almeno il 70%;</li>
+                            <li><em>Condizioni Perfette</em>: almeno l'85%, trasparenza media dal 90% in su e seeing medio da 4/5 in su (da 3/5 con un campionamento sopra 2,5″/px);</li>
+                            <li><em>Nottata Promettente</em>: almeno il 70%, con trasparenza media dal 70% in su;</li>
                             <li><em>Nottata Incerta</em>: almeno il 50%;</li>
                             <li><em>Non Ne Vale la Pena</em>: almeno il 31%;</li>
                             <li><em>Lascia Perdere</em>: sotto il 31%.</li>
                         </ul>
                     </li>
-                    <li><strong>Cielo libero:</strong> trasparenza media della notte. Le nuvole basse pesano di più, le medie un po' meno; i cirri alti filtrano la luce ma la bloccano poco. I tre strati si sommano.</li>
-                    <li><strong>Seeing medio:</strong> stabilità dell'atmosfera da 1 a 5, con la stessa formula del pannello meteo (jet stream, raffiche, instabilità).</li>
+                    <li><strong>Cielo libero:</strong> trasparenza media della notte. Le nuvole basse pesano di più, le medie un po' meno; i cirri alti filtrano la luce ma la bloccano poco. I tre strati si sommano. Conta anche l'umidità: sopra l'85% l'aria si vela e la trasparenza cala; verso il 95% aumentano foschia e condensa.</li>
+                    <li><strong>Seeing medio:</strong> stabilità dell'atmosfera da 1 a 5 sulle ore utili, con la stessa formula del pannello meteo (jet stream, raffiche, instabilità). Non esclude le ore: con seeing medio fino a 2,5/5 accanto al giudizio compare "turbolenta", e il giudizio scende di un livello se il tuo campionamento è fine (sotto 1,5″/px), oppure fra 1,5 e 2,5″/px solo con seeing pessimo. A grande campo pesa poco.</li>
+                    <li><strong>Consigli della notte:</strong> fino a tre suggerimenti sotto il giudizio: le ore migliori (inizio o fine notte), umidità e condensa, seeing secondo il tuo campionamento, tipo di nubi (cirri o nubi basse), notte adatta ai dettagli fini. Con uno smart telescope nel Setup i consigli si adattano: niente fasce, binning o pose di guida.</li>
                     <li><strong>Luna:</strong> inquinamento lunare medio, secondo fase e altezza. Vale zero quando la Luna è sotto l'orizzonte.</li>
                     <li><strong>Target consigliati:</strong> fino a 4 oggetti del database, scelti in base alle ore in cui restano sopra i 30°. Contano di più le ore in cui sono alti, dove l'atmosfera disturba meno. Per ognuno vedi le ore utili e l'altezza massima.</li>
                     <li><strong>Consigli personalizzati:</strong> con il setup salvato vengono esclusi gli oggetti troppo grandi per il campo inquadrato (servirebbe un mosaico) e quelli troppo piccoli (meno di 150 pixel sul sensore). Con un profilo d'orizzonte contano solo le ore in cui l'oggetto lo supera. La riga sotto il titolo indica quali dati sono stati usati. In Modalità Base l'orizzonte non viene considerato.</li>
@@ -1989,10 +1990,11 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                     <li><strong>Linea temporale e ▶:</strong> scorri le ore o premi ▶ per vedere la notte scorrere (0,5 s per ora). Alla prima apertura il giro parte da solo una volta.</li>
                     <li><strong>Previsione futura:</strong> con una data diversa da oggi la mappa mostra una fascia e una cornice colorate: stai guardando una previsione, meno affidabile più la data è lontana.</li>
                     <li><strong>Le prossime notti:</strong> sotto il Bortle, tre schede riassumono le prossime notti; un clic le apre.</li>
-                    <li><strong>Jet Stream:</strong> Il vero nemico del Seeing. Un valore sotto i 50 km/h sopra la tua posizione garantisce cieli stabili e stelle puntiformi. Oltre i 100 km/h la turbolenza atmosferica devasterà i dettagli fini — inutile usare focali lunghe.</li>
+                    <li><strong>Jet Stream:</strong> il vento a 250 hPa (circa 10 km di quota) è una delle cause principali della turbolenza in quota. Sulla mappa scorre come particelle nel cerchio di 42 km, nella direzione del vento: più è forte, più le particelle sono fitte e coprono la vista. Colori: azzurro sotto 72 km/h (disturbo basso), verde acqua 72–126 (moderato), ambra 126–180 (elevato), corallo oltre 180 (severo). Sotto 50 km/h non compare nulla. Un jet debole aiuta ma non garantisce un buon seeing: contano anche la turbolenza vicino al suolo e il taglio del vento ai bordi del getto. Con jet forte i dettagli fini si perdono, soprattutto alle focali lunghe.</li>
+                    <li><strong>Stella simulata:</strong> sotto la mappa, una banda mostra come apparirà una stella con il tuo setup all'ora scelta: "Istante" tremola e ribolle, più in fretta col jet forte; "Posa lunga" è il profilo medio che registri. Con un clic su una stella passi dalla vista a pixel del sensore a quella sfumata. Sono indicati il FWHM in secondi d'arco e in pixel e l'esito del campionamento: sottocampionata sotto 2 px, ok fino a 3,5 px, sovracampionata oltre. Il seeing stimato è convertito in secondi d'arco in modo indicativo (5/5 ≈ 1,2″, 1/5 ≈ 4,5″) e combinato con la diffrazione dell'ottica; l'umidità attenua la stella e schiarisce il fondo. Guida, inseguimento e fuoco non sono inclusi. Senza setup salvato usa 1,5″/px.</li>
                     <li><strong>Allarme Umidità:</strong> Se il dato supera l'85% (indicatore rosso), attiva le fasce riscaldanti anticondensa al massimo della potenza <em>prima</em> che la temperatura scenda al punto di rugiada. Una volta che l'ottica è appannata, la serata è compromessa.</li>
                     <li><strong>Inquinamento Lunare:</strong> Mostra la percentuale di cielo "bruciato" dalla luce della Luna in base alla sua fase e posizione. La penalità si azzera automaticamente quando la Luna è sotto l'orizzonte. Un valore alto scoraggia le riprese a banda larga — considera filtri narrowband (Ha, OIII, SII) che tagliano il continuo lunare.</li>
-                    <li><strong>Inquinamento Luminoso (Layer Atlas 2025):</strong> Attiva il pulsante <em>Inquinamento Luminoso</em> (sotto il selettore Bortle) per sovrapporre alla mappa la scala di Bortle a colori reali (dati VIIRS 2024 di David Lorenz): blu scuro = cielo pristino (Bortle 1–2), verde = rurale (3–4), giallo = suburbano (5), arancione = periferia urbana (6–7), bianco = centro città (8–9). Quando il layer è attivo, sulla mappa compare la legenda colorata. Usa questo layer per individuare visivamente il tuo livello Bortle reale e impostarlo nel selettore — influisce direttamente sui consigli filtri dell'assistente.</li>
+                    <li><strong>Inquinamento Luminoso (Layer Atlas 2025):</strong> Attiva il pulsante <em>Inquinamento Luminoso</em> (sotto il selettore Bortle) per sovrapporre alla mappa la scala di Bortle a colori reali (dati VIIRS 2025 di David Lorenz): blu scuro = cielo pristino (Bortle 1–2), verde = rurale (3–4), giallo = suburbano (5), arancione = periferia urbana (6–7), bianco = centro città (8–9). Quando il layer è attivo, sulla mappa compare la legenda colorata. Usa questo layer per individuare visivamente il tuo livello Bortle reale e impostarlo nel selettore — influisce direttamente sui consigli filtri dell'assistente.</li>
                     <li><strong>Selettore Bortle:</strong> Imposta il livello di inquinamento luminoso del tuo sito di osservazione (1 = cielo buio totale, 9 = centro città). Il valore viene usato dall'assistente filtri per calibrare i consigli sui filtri: cieli scuri (1–3) non richiedono filtri LP; cieli suburbani (4–7) beneficiano di filtri broadband (CLS, L-Pro, Quadband); cieli urbani (8–9) rendono indispensabile il narrowband (Ha/OIII dual-band). Clicca ℹ️ per istruzioni su come trovare il tuo Bortle con il layer mappa.</li>
                     <li><strong>Seeing sulla mappa:</strong> la stima del seeing è sempre visibile in basso al centro della mappa, con voto e giudizio. Toccandola si apre la scala di Antoniadi. Sullo smartphone il selettore Bortle e il pulsante Inquinamento Luminoso stanno sotto la mappa, e quando accendi il layer la pagina si sposta da sola sulla mappa.</li>
                 </ul>
@@ -2130,17 +2132,18 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                 <h3><svg width="28" height="28" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M9.608 17.682c-2.558 -.71 -4.76 -2.603 -6.608 -5.682c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/><path d="M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138"/></svg> Night Analysis: the night at a glance</h3>
                 <p>When the app opens, as soon as weather data is loaded, a popup tells you right away whether the night is worth it. In a few seconds you know whether to set up your gear or postpone, without reading maps and charts hour by hour. It appears after you choose language and mode, and only if you already have a saved location. It analyses the astronomical night (from full darkness to astronomical dawn) of the session date.</p>
                 <ul>
-                    <li><strong>5-level verdict:</strong> the app counts the <em>usable</em> hours (transparency above 55% and seeing at least 3/5) and compares them with the hours of the night.
+                    <li><strong>5-level verdict:</strong> each hour of the night counts from 0 to 1 depending on transparency: fully with a clear sky, zero when overcast, a fraction with scattered clouds or high humidity. The total, compared with the hours of the night, gives the percentage of usable night.
                         <ul>
-                            <li><em>Perfect Conditions</em>: at least 85% of the hours and average seeing of 4/5 or better;</li>
-                            <li><em>Promising Night</em>: at least 70%;</li>
+                            <li><em>Perfect Conditions</em>: at least 85%, average transparency of 90% or more and average seeing of 4/5 or better (3/5 with an image scale above 2.5″/px);</li>
+                            <li><em>Promising Night</em>: at least 70%, with average transparency of 70% or more;</li>
                             <li><em>Uncertain Night</em>: at least 50%;</li>
                             <li><em>Not Worth It</em>: at least 31%;</li>
                             <li><em>Skip It</em>: below 31%.</li>
                         </ul>
                     </li>
-                    <li><strong>Clear Sky:</strong> average transparency of the night. Low clouds weigh the most, mid-level clouds a little less; high cirrus filters the light but blocks little of it. The three layers add up.</li>
-                    <li><strong>Avg Seeing:</strong> atmospheric stability from 1 to 5, using the same formula as the weather panel (jet stream, gusts, instability).</li>
+                    <li><strong>Clear Sky:</strong> average transparency of the night. Low clouds weigh the most, mid-level clouds a little less; high cirrus filters the light but blocks little of it. The three layers add up. Humidity counts too: above 85% the air turns hazy and transparency drops; towards 95% haze and dew become more likely.</li>
+                    <li><strong>Avg Seeing:</strong> atmospheric stability from 1 to 5 over the usable hours, using the same formula as the weather panel (jet stream, gusts, instability). It does not exclude hours: with average seeing of 2.5/5 or less, "turbulent" appears next to the verdict, and the verdict drops one level if your image scale is fine (below 1.5″/px), or between 1.5 and 2.5″/px only with very poor seeing. At wide field it matters little.</li>
+                    <li><strong>Tips for the night:</strong> up to three suggestions below the verdict: the best hours (early or late in the night), humidity and dew, seeing based on your image scale, type of clouds (cirrus or low clouds), a night suited to fine detail. With a smart telescope in the Setup the tips adapt: no heater straps, binning or guide exposures.</li>
                     <li><strong>Moon:</strong> average moonlight pollution, based on phase and altitude. It is zero when the Moon is below the horizon.</li>
                     <li><strong>Suggested Targets:</strong> up to 4 objects from the database, chosen by the hours they stay above 30°. Hours when they are high count more, because the atmosphere disturbs less there. For each one you see the usable hours and the maximum altitude.</li>
                     <li><strong>Personalized suggestions:</strong> with a saved setup, objects too large for your field of view (they would need a mosaic) or too small (under 150 pixels on the sensor) are excluded. With a horizon profile, only the hours when the object clears it are counted. The line under the title tells you which data were used. In Basic Mode the horizon is not considered.</li>
@@ -2175,10 +2178,11 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                     <li><strong>Timeline and ▶:</strong> drag through the hours or press ▶ to watch the night play (0.5 s per hour). On first opening it plays once by itself.</li>
                     <li><strong>Future forecast:</strong> with a date other than today the map shows a coloured band and frame: you are looking at a forecast, less reliable the further away the date.</li>
                     <li><strong>The next nights:</strong> below the Bortle, three cards summarise the next nights; one click opens them.</li>
-                    <li><strong>Jet Stream:</strong> The true enemy of Seeing. Values below 50 km/h guarantee stable skies and pinpoint stars. Above 100 km/h, atmospheric turbulence will destroy fine detail — avoid long focal lengths.</li>
+                    <li><strong>Jet Stream:</strong> the wind at 250 hPa (about 10 km up) is one of the main causes of high-altitude turbulence. On the map it flows as particles inside the 42 km circle, in the direction of the wind: the stronger it is, the denser the particles and the more they cover the view. Colors: light blue below 72 km/h (low disturbance), teal 72–126 (moderate), amber 126–180 (high), coral above 180 (severe). Below 50 km/h nothing is shown. A weak jet helps but does not guarantee good seeing: turbulence near the ground and wind shear at the edges of the jet count too. With a strong jet fine detail is lost, especially at long focal lengths.</li>
+                    <li><strong>Simulated star:</strong> below the map, a band shows how a star will look with your setup at the chosen hour: "Instant" twinkles and boils, faster with a strong jet; "Long exposure" is the average profile you record. Click a star to switch between the sensor-pixel view and the smooth view. It shows the FWHM in arcseconds and in pixels and the sampling result: undersampled below 2 px, OK up to 3.5 px, oversampled above. The estimated seeing is converted to arcseconds as an indication (5/5 ≈ 1.2″, 1/5 ≈ 4.5″) and combined with the diffraction of your optics; humidity dims the star and brightens the background. Guiding, tracking and focus are not included. Without a saved setup it uses 1.5″/px.</li>
                     <li><strong>Humidity Alarm:</strong> If the reading exceeds 85% (red indicator), activate your dew heaters at full power <em>before</em> the temperature drops to the dew point. Once optics fog up, the session is ruined.</li>
                     <li><strong>Moon Pollution:</strong> Shows the percentage of sky "burned" by moonlight based on current phase and position. The penalty automatically drops to zero when the Moon is below the horizon. High values discourage broadband imaging — consider narrowband filters (Ha, OIII, SII) which cut lunar continuum.</li>
-                    <li><strong>Light Pollution Layer (Atlas 2025):</strong> Enable the <em>Light Pollution</em> button (below the Bortle selector) to overlay the Bortle colour scale on the map (VIIRS 2024 data by David Lorenz): dark blue = pristine sky (Bortle 1–2), green = rural (3–4), yellow = suburban (5), orange = urban fringe (6–7), white = city centre (8–9). When the layer is active, a colour legend appears on the map. Use this layer to visually identify your real Bortle level and set it in the selector — it directly affects the filter advisor recommendations.</li>
+                    <li><strong>Light Pollution Layer (Atlas 2025):</strong> Enable the <em>Light Pollution</em> button (below the Bortle selector) to overlay the Bortle colour scale on the map (VIIRS 2025 data by David Lorenz): dark blue = pristine sky (Bortle 1–2), green = rural (3–4), yellow = suburban (5), orange = urban fringe (6–7), white = city centre (8–9). When the layer is active, a colour legend appears on the map. Use this layer to visually identify your real Bortle level and set it in the selector — it directly affects the filter advisor recommendations.</li>
                     <li><strong>Bortle Selector:</strong> Sets the light pollution level of your observing site (1 = pristine dark sky, 9 = city centre). The value is used by the filter advisor to calibrate filter advice: dark skies (1–3) need no LP filters; suburban skies (4–7) benefit from broadband filters (CLS, L-Pro, Quadband); urban skies (8–9) make narrowband (Ha/OIII dual-band) essential. Click ℹ️ for instructions on finding your Bortle using the map layer.</li>
                     <li><strong>Seeing on the map:</strong> the seeing estimate is always visible at the bottom centre of the map, with score and verdict. Tap it to open the Antoniadi scale. On smartphones the Bortle selector and the Light Pollution button sit below the map, and when you turn the layer on the page scrolls to the map by itself.</li>
                 </ul>
@@ -2316,17 +2320,18 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                 <h3><svg width="28" height="28" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M9.608 17.682c-2.558 -.71 -4.76 -2.603 -6.608 -5.682c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/><path d="M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138"/></svg> Análisis Nocturno: la noche de un vistazo</h3>
                 <p>Al abrir la app, en cuanto se cargan los datos meteorológicos, una ventana te dice enseguida si la noche merece la pena. En pocos segundos sabes si preparar el equipo o aplazarlo, sin leer mapas y gráficos hora por hora. Aparece después de elegir idioma y modo, y solo si ya tienes una ubicación guardada. Analiza la noche astronómica (desde la oscuridad total hasta el alba astronómica) de la fecha de la sesión.</p>
                 <ul>
-                    <li><strong>Veredicto en 5 niveles:</strong> la app cuenta las horas <em>aprovechables</em> (transparencia superior al 55% y seeing de al menos 3/5) y las compara con las horas de la noche.
+                    <li><strong>Veredicto en 5 niveles:</strong> cada hora de la noche cuenta de 0 a 1 según la transparencia: entera con cielo despejado, cero con cielo cubierto, una fracción con nubes dispersas o humedad alta. La suma, comparada con las horas de la noche, da el porcentaje de noche aprovechable.
                         <ul>
-                            <li><em>Condiciones Perfectas</em>: al menos el 85% de las horas y seeing medio de 4/5 o más;</li>
-                            <li><em>Noche Prometedora</em>: al menos el 70%;</li>
+                            <li><em>Condiciones Perfectas</em>: al menos el 85%, transparencia media del 90% o más y seeing medio de 4/5 o más (3/5 con un muestreo superior a 2,5″/px);</li>
+                            <li><em>Noche Prometedora</em>: al menos el 70%, con transparencia media del 70% o más;</li>
                             <li><em>Noche Incierta</em>: al menos el 50%;</li>
                             <li><em>No Vale la Pena</em>: al menos el 31%;</li>
                             <li><em>Olvídalo</em>: por debajo del 31%.</li>
                         </ul>
                     </li>
-                    <li><strong>Cielo despejado:</strong> transparencia media de la noche. Las nubes bajas pesan más, las medias algo menos; los cirros altos filtran la luz pero la bloquean poco. Las tres capas se suman.</li>
-                    <li><strong>Seeing medio:</strong> estabilidad atmosférica de 1 a 5, con la misma fórmula del panel meteorológico (corriente en chorro, ráfagas, inestabilidad).</li>
+                    <li><strong>Cielo despejado:</strong> transparencia media de la noche. Las nubes bajas pesan más, las medias algo menos; los cirros altos filtran la luz pero la bloquean poco. Las tres capas se suman. También cuenta la humedad: por encima del 85% el aire se vela y la transparencia baja; hacia el 95% aumentan la bruma y la condensación.</li>
+                    <li><strong>Seeing medio:</strong> estabilidad atmosférica de 1 a 5 en las horas aprovechables, con la misma fórmula del panel meteorológico (corriente en chorro, ráfagas, inestabilidad). No excluye horas: con un seeing medio de 2,5/5 o menos aparece «turbulenta» junto al veredicto, y el veredicto baja un nivel si tu muestreo es fino (menos de 1,5″/px), o entre 1,5 y 2,5″/px solo con un seeing pésimo. En gran campo influye poco.</li>
+                    <li><strong>Consejos para la noche:</strong> hasta tres sugerencias bajo el veredicto: las mejores horas (principio o final de la noche), humedad y condensación, seeing según tu muestreo, tipo de nubes (cirros o nubes bajas), noche adecuada para detalles finos. Con un telescopio inteligente en el Setup los consejos se adaptan: sin bandas calefactoras, binning ni exposiciones de guiado.</li>
                     <li><strong>Luna:</strong> contaminación lunar media, según la fase y la altura. Es cero cuando la Luna está bajo el horizonte.</li>
                     <li><strong>Objetivos sugeridos:</strong> hasta 4 objetos de la base de datos, elegidos según las horas que permanecen por encima de 30°. Cuentan más las horas en que están altos, donde la atmósfera molesta menos. Para cada uno ves las horas útiles y la altura máxima.</li>
                     <li><strong>Sugerencias personalizadas:</strong> con el equipo guardado se excluyen los objetos demasiado grandes para tu campo (necesitarían un mosaico) o demasiado pequeños (menos de 150 píxeles en el sensor). Con un perfil de horizonte solo cuentan las horas en que el objeto lo supera. La línea bajo el título indica qué datos se han usado. En el Modo Básico no se tiene en cuenta el horizonte.</li>
@@ -2361,10 +2366,11 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                     <li><strong>Línea temporal y ▶:</strong> desliza las horas o pulsa ▶ para ver avanzar la noche (0,5 s por hora). Al abrirla por primera vez se reproduce sola una vez.</li>
                     <li><strong>Previsión futura:</strong> con una fecha distinta de hoy, el mapa muestra una franja y un marco de color: estás viendo una previsión, menos fiable cuanto más lejana es la fecha.</li>
                     <li><strong>Las próximas noches:</strong> bajo el Bortle, tres tarjetas resumen las próximas noches; un clic las abre.</li>
-                    <li><strong>Jet Stream:</strong> El verdadero enemigo del Seeing. Por debajo de 50 km/h garantiza cielos estables y estrellas puntiformes. Por encima de 100 km/h, la turbulencia atmosférica destruirá los detalles finos — evita focales largas.</li>
+                    <li><strong>Jet Stream:</strong> el viento a 250 hPa (unos 10 km de altura) es una de las causas principales de la turbulencia en altura. En el mapa fluye como partículas dentro del círculo de 42 km, en la dirección del viento: cuanto más fuerte, más densas son las partículas y más tapan la vista. Colores: azul claro por debajo de 72 km/h (perturbación baja), verde agua 72–126 (moderada), ámbar 126–180 (elevada), coral por encima de 180 (severa). Por debajo de 50 km/h no aparece nada. Un jet débil ayuda, pero no garantiza un buen seeing: también cuentan la turbulencia cerca del suelo y la cizalladura del viento en los bordes de la corriente. Con un jet fuerte se pierden los detalles finos, sobre todo con focales largas.</li>
+                    <li><strong>Estrella simulada:</strong> bajo el mapa, una franja muestra cómo se verá una estrella con tu equipo a la hora elegida: «Instante» centellea y hierve, más rápido con un jet fuerte; «Exposición larga» es el perfil medio que registras. Haz clic en una estrella para pasar de la vista en píxeles del sensor a la suavizada. Indica el FWHM en segundos de arco y en píxeles y el resultado del muestreo: submuestreada por debajo de 2 px, correcto hasta 3,5 px, sobremuestreada por encima. El seeing estimado se convierte en segundos de arco de forma orientativa (5/5 ≈ 1,2″, 1/5 ≈ 4,5″) y se combina con la difracción de la óptica; la humedad atenúa la estrella y aclara el fondo. No incluye guiado, seguimiento ni enfoque. Sin un equipo guardado usa 1,5″/px.</li>
                     <li><strong>Alarma de Humedad:</strong> Si supera el 85% (indicador rojo), activa las cintas calefactoras anticondensación a máxima potencia <em>antes</em> de que la temperatura baje al punto de rocío. Una vez que la óptica se empaña, la sesión está arruinada.</li>
                     <li><strong>Contaminación Lunar:</strong> Muestra el porcentaje de cielo "quemado" por la luz de la Luna según su fase y posición actual. La penalización se anula automáticamente cuando la Luna está bajo el horizonte. Valores altos desaconsejan la fotografía de banda ancha — considera filtros narrowband (Ha, OIII, SII).</li>
-                    <li><strong>Capa de Contaminación Lumínica (Atlas 2025):</strong> Activa el botón <em>Contaminación Lumínica</em> (bajo el selector Bortle) para superponer en el mapa la escala Bortle en colores reales (datos VIIRS 2024 de David Lorenz): azul oscuro = cielo prístino (Bortle 1–2), verde = rural (3–4), amarillo = suburbano (5), naranja = periferia urbana (6–7), blanco = centro ciudad (8–9). Al activar la capa aparece la leyenda de colores en el mapa. Usa esta capa para identificar visualmente tu nivel Bortle real y configurarlo en el selector.</li>
+                    <li><strong>Capa de Contaminación Lumínica (Atlas 2025):</strong> Activa el botón <em>Contaminación Lumínica</em> (bajo el selector Bortle) para superponer en el mapa la escala Bortle en colores reales (datos VIIRS 2025 de David Lorenz): azul oscuro = cielo prístino (Bortle 1–2), verde = rural (3–4), amarillo = suburbano (5), naranja = periferia urbana (6–7), blanco = centro ciudad (8–9). Al activar la capa aparece la leyenda de colores en el mapa. Usa esta capa para identificar visualmente tu nivel Bortle real y configurarlo en el selector.</li>
                     <li><strong>Selector Bortle:</strong> Establece el nivel de contaminación lumínica de tu sitio de observación (1 = cielo oscuro total, 9 = centro urbano). El valor lo usa el asistente de filtros para calibrar los consejos de filtros: cielos oscuros (1–3) no requieren filtros LP; cielos suburbanos (4–7) se benefician de filtros broadband (CLS, L-Pro, Quadband); cielos urbanos (8–9) hacen indispensable el narrowband (dual-band Ha/OIII). Haz clic en ℹ️ para instrucciones sobre cómo encontrar tu Bortle con la capa del mapa.</li>
                     <li><strong>Seeing en el mapa:</strong> la estimación del seeing está siempre visible abajo en el centro del mapa, con nota y veredicto. Al tocarla se abre la escala de Antoniadi. En el smartphone el selector Bortle y el botón Contaminación Lumínica están debajo del mapa, y al activar la capa la página se desplaza sola hasta el mapa.</li>
                 </ul>
@@ -2503,17 +2509,18 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                 <h3><svg width="28" height="28" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M9.608 17.682c-2.558 -.71 -4.76 -2.603 -6.608 -5.682c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/><path d="M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138"/></svg> 夜间分析：一眼看清今晚</h3>
                 <p>打开应用并加载天气数据后，弹窗会立即告诉你今晚是否值得拍摄。几秒钟内就能决定是准备设备还是改天再拍，无需逐小时查看地图和图表。弹窗在选择语言和模式之后出现，且仅在已保存位置时显示。它分析拍摄日期当晚的天文夜（从完全天黑到天文晨光）。</p>
                 <ul>
-                    <li><strong>5级评估：</strong> 应用统计“可用”小时数（透明度高于55%且视宁度至少3/5），并与整晚的小时数比较。
+                    <li><strong>5级评估：</strong> 夜间每小时按透明度计为0到1：晴朗时计满，阴天为0，有零散云或湿度高时计一部分。总和与整晚小时数相比，得出可用夜晚的百分比。
                         <ul>
-                            <li><em>绝佳条件</em>：至少85%的小时可用，且平均视宁度达到4/5或以上；</li>
-                            <li><em>夜况不错</em>：至少70%；</li>
+                            <li><em>绝佳条件</em>：至少85%，平均透明度90%或以上，且平均视宁度达到4/5或以上（采样大于2.5″/px时为3/5）；</li>
+                            <li><em>夜况不错</em>：至少70%，且平均透明度70%或以上；</li>
                             <li><em>夜况不稳</em>：至少50%；</li>
                             <li><em>不太值得</em>：至少31%；</li>
                             <li><em>放弃吧</em>：低于31%。</li>
                         </ul>
                     </li>
-                    <li><strong>晴空率：</strong> 整晚的平均透明度。低云影响最大，中云稍次；高空卷云会过滤光线，但遮挡较少。三层云的影响相加。</li>
-                    <li><strong>平均视宁度：</strong> 大气稳定度，范围1到5，采用与天气面板相同的公式（高空急流、阵风、不稳定度）。</li>
+                    <li><strong>晴空率：</strong> 整晚的平均透明度。低云影响最大，中云稍次；高空卷云会过滤光线，但遮挡较少。三层云的影响相加。湿度也会计入：超过85%时空气变朦胧，透明度下降；接近95%时更容易出现薄雾和结露。</li>
+                    <li><strong>平均视宁度：</strong> 可用小时内的大气稳定度，范围1到5，采用与天气面板相同的公式（高空急流、阵风、不稳定度）。它不会排除任何小时：平均视宁度为2.5/5或更低时，评估旁会显示“湍流”；若你的采样较细（低于1.5″/px），评估降一级；采样在1.5到2.5″/px之间时，仅在视宁度极差时降级。广角拍摄时影响不大。</li>
+                    <li><strong>当晚建议：</strong> 评估下方最多显示三条建议：最佳时段（前半夜或后半夜）、湿度与结露、根据你的采样给出的视宁度建议、云的类型（卷云或低云），以及是否适合拍摄精细细节。在设置中选择智能望远镜时，建议会相应调整：不涉及加热带、像素合并或导星曝光。</li>
                     <li><strong>月光：</strong> 平均月光污染，取决于月相和月亮高度。月亮在地平线以下时为零。</li>
                     <li><strong>推荐目标：</strong> 从数据库中选出最多4个天体，依据它们保持在30°以上的时长。天体越高的时段权重越大，因为此时大气干扰更小。每个目标会显示可用时长和最大高度。</li>
                     <li><strong>个性化推荐：</strong> 保存设备后，会排除对视场来说过大（需要拼接）或过小（在传感器上不足150像素）的天体。设置地平线轮廓后，只计算天体高于轮廓的时段。标题下方的一行会说明使用了哪些数据。基础模式下不考虑地平线。</li>
@@ -2548,10 +2555,11 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                     <li><strong>时间轴与 ▶：</strong>拖动小时或按 ▶ 观看夜晚播放（每小时 0.5 秒）。首次打开时会自动播放一次。</li>
                     <li><strong>未来预报：</strong>选择非今天的日期时，地图显示彩色横幅和边框：您看到的是预报，日期越远越不可靠。</li>
                     <li><strong>未来几晚：</strong>在博特尔下方，三张卡片汇总未来几晚的情况；点击即可打开。</li>
-                    <li><strong>急流 (Jet Stream)：</strong>视宁度的真正敌人。您所在位置上方低于50 km/h保证天空稳定、星点清晰。超过100 km/h，大气湍流将摧毁精细细节 — 避免使用长焦段。</li>
+                    <li><strong>急流 (Jet Stream)：</strong>250 hPa（约10公里高空）的风是高空湍流的主要原因之一。在地图上，它以粒子形式在42公里的圆内沿风向流动：风越强，粒子越密，越遮挡视野。颜色：低于72 km/h为浅蓝（干扰低），72–126为青绿（中等），126–180为琥珀色（较强），高于180为珊瑚色（严重）。低于50 km/h时不显示。急流弱有帮助，但不能保证视宁度好：近地面湍流和急流边缘的风切变同样重要。急流强时会丢失精细细节，长焦段尤甚。</li>
+                    <li><strong>模拟星点：</strong>地图下方的条带显示在所选时间、以你的设备拍摄时星点的样子：“瞬时”会闪烁和翻腾，急流越强变化越快；“长曝光”是你记录到的平均轮廓。点击星点可在传感器像素视图和平滑视图之间切换。条带显示以角秒和像素为单位的 FWHM，以及采样结果：低于2像素为欠采样，3.5像素以内为合适，超过则为过采样。估算的视宁度按参考值换算为角秒（5/5 ≈ 1.2″，1/5 ≈ 4.5″），并与光学系统的衍射合成；湿度会使星点变暗、背景变亮。未计入导星、跟踪和对焦。未保存设备时使用1.5″/px。</li>
                     <li><strong>湿度警报：</strong>若读数超过85%（红色指示），请在温度降到露点之前将除露带调到最大功率。一旦光学元件起雾，拍摄会话就毁了。</li>
                     <li><strong>月光污染：</strong>根据当前月相和位置显示被月光"烧毁"的天空百分比。当月亮在地平线以下时，惩罚值自动归零。数值高时不建议宽带拍摄 — 考虑使用能截断月光连续谱的窄带滤镜（Ha、OIII、SII）。</li>
-                    <li><strong>光污染图层（Lorenz 2025 地图集）：</strong>点击<em>光污染</em>按钮（位于博特尔选择器下方），将博特尔色彩比例尺叠加到地图上（David Lorenz的VIIRS 2024数据）：深蓝色 = 原始天空（博特尔1–2）、绿色 = 农村（3–4）、黄色 = 郊区（5）、橙色 = 城市边缘（6–7）、白色 = 市中心（8–9）。激活图层时，地图上会显示颜色图例。使用此图层直观识别您的真实博特尔等级并在选择器中设置 — 直接影响滤镜建议。</li>
+                    <li><strong>光污染图层（Lorenz 2025 地图集）：</strong>点击<em>光污染</em>按钮（位于博特尔选择器下方），将博特尔色彩比例尺叠加到地图上（David Lorenz的VIIRS 2025数据）：深蓝色 = 原始天空（博特尔1–2）、绿色 = 农村（3–4）、黄色 = 郊区（5）、橙色 = 城市边缘（6–7）、白色 = 市中心（8–9）。激活图层时，地图上会显示颜色图例。使用此图层直观识别您的真实博特尔等级并在选择器中设置 — 直接影响滤镜建议。</li>
                     <li><strong>博特尔选择器：</strong>设置您观测地点的光污染等级（1 = 完全黑暗天空，9 = 市中心）。滤镜助手使用此值来校准滤镜建议：暗天空（1–3）不需要LP滤镜；郊区天空（4–7）受益于宽带滤镜（CLS、L-Pro、四频带）；城市天空（8–9）使窄带（Ha/OIII双频带）不可或缺。点击ℹ️获取使用地图图层查找您的博特尔等级的说明。</li>
                     <li><strong>地图上的视宁度：</strong>视宁度估计始终显示在地图底部中央，包含评分和评价。点击可打开安东尼亚迪标度。在手机上，博特尔选择器和光污染按钮位于地图下方，开启该图层时页面会自动滚动到地图。</li>
                 </ul>
@@ -3357,7 +3365,7 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
                 <div style="color:#c49a3c;"><svg width="28" height="28" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-rocket"/></svg></div>
                 <div>
                     <div style="font-size:0.75em; color:#c49a3c; text-transform:uppercase; letter-spacing:1px; font-weight:700;" data-i18n="cl_update_label">Aggiornamento</div>
-                    <div style="font-size:1.25em; font-weight:800; color:#c9d1d9; letter-spacing:.5px;">AstroDashboardPRO <span style="color:#c49a3c;">v9.3</span></div>
+                    <div style="font-size:1.25em; font-weight:800; color:#c9d1d9; letter-spacing:.5px;">AstroDashboardPRO <span style="color:#c49a3c;">v9.4</span></div>
                 </div>
                 <button onclick="chiudiChangelog()" style="
                     margin-left:auto; background:transparent; border:none;
@@ -3373,33 +3381,40 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
             <!-- Changelog items -->
             <div style="display:flex; flex-direction:column; gap:10px;">
 
-                <!-- ── v9.3 ── -->
-                <div style="display:flex; gap:12px; align-items:flex-start; padding:11px 14px; background:#1c2230; border-radius:10px; border-left:3px solid #c49a3c; box-shadow:0 0 0 1px rgba(0,0,0,0.15); margin-bottom:8px;">
-                    <span style="flex-shrink:0; color:#c49a3c;"><svg width="24" height="24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-switch"/></svg></span>
-                    <div>
-                        <div style="font-weight:700; color:#c49a3c; font-size:0.9em; margin-bottom:3px;" data-i18n="cl_v93_ordine_title">Ordine di acquisizione dei filtri</div>
-                        <div style="color:#6e7a8a; font-size:0.82em; line-height:1.5;" data-i18n="cl_v93_ordine_desc"></div>
-                    </div>
-                </div>
+                <!-- ── v9.4 ── -->
                 <div style="display:flex; gap:12px; align-items:flex-start; padding:11px 14px; background:#1c2230; border-radius:10px; border-left:3px solid #00c6ff; box-shadow:0 0 0 1px rgba(0,0,0,0.15); margin-bottom:8px;">
-                    <span style="flex-shrink:0; color:#00c6ff;"><svg width="24" height="24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-file"/></svg></span>
+                    <span style="flex-shrink:0; color:#00c6ff;"><svg width="24" height="24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-map"/></svg></span>
                     <div>
-                        <div style="font-weight:700; color:#00c6ff; font-size:0.9em; margin-bottom:3px;" data-i18n="cl_v93_nomifile_title">Nomi dei file più chiari</div>
-                        <div style="color:#6e7a8a; font-size:0.82em; line-height:1.5;" data-i18n="cl_v93_nomifile_desc"></div>
+                        <div style="font-weight:700; color:#00c6ff; font-size:0.9em; margin-bottom:3px;" data-i18n="cl_v94_jet_title">Jet stream che scorre</div>
+                        <div style="color:#6e7a8a; font-size:0.82em; line-height:1.5;" data-i18n="cl_v94_jet_desc"></div>
                     </div>
                 </div>
-                <div style="display:flex; gap:12px; align-items:flex-start; padding:11px 14px; background:#1c2230; border-radius:10px; border-left:3px solid #58a6ff; box-shadow:0 0 0 1px rgba(0,0,0,0.15); margin-bottom:8px;">
-                    <span style="flex-shrink:0; color:#58a6ff;"><svg width="24" height="24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-telescope"/></svg></span>
+                <div style="display:flex; gap:12px; align-items:flex-start; padding:11px 14px; background:#1c2230; border-radius:10px; border-left:3px solid #c49a3c; box-shadow:0 0 0 1px rgba(0,0,0,0.15); margin-bottom:8px;">
+                    <span style="flex-shrink:0; color:#c49a3c;"><svg width="24" height="24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-stars"/></svg></span>
                     <div>
-                        <div style="font-weight:700; color:#58a6ff; font-size:0.9em; margin-bottom:3px;" data-i18n="cl_v93_carddso_title">Card DSO più utili</div>
-                        <div style="color:#6e7a8a; font-size:0.82em; line-height:1.5;" data-i18n="cl_v93_carddso_desc"></div>
+                        <div style="font-weight:700; color:#c49a3c; font-size:0.9em; margin-bottom:3px;" data-i18n="cl_v94_stella_title">Stella simulata</div>
+                        <div style="color:#6e7a8a; font-size:0.82em; line-height:1.5;" data-i18n="cl_v94_stella_desc"></div>
                     </div>
                 </div>
                 <div style="display:flex; gap:12px; align-items:flex-start; padding:11px 14px; background:#1c2230; border-radius:10px; border-left:3px solid #2ec96c; box-shadow:0 0 0 1px rgba(0,0,0,0.15); margin-bottom:8px;">
-                    <span style="flex-shrink:0; color:#2ec96c;"><svg width="24" height="24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-check"/></svg></span>
+                    <span style="flex-shrink:0; color:#2ec96c;"><svg width="24" height="24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-haze-moon"/></svg></span>
                     <div>
-                        <div style="font-weight:700; color:#2ec96c; font-size:0.9em; margin-bottom:3px;" data-i18n="cl_v93_fix_title">Correzioni</div>
-                        <div style="color:#6e7a8a; font-size:0.82em; line-height:1.5;" data-i18n="cl_v93_fix_desc"></div>
+                        <div style="font-weight:700; color:#2ec96c; font-size:0.9em; margin-bottom:3px;" data-i18n="cl_v94_previsione_title">Previsione della notte più precisa</div>
+                        <div style="color:#6e7a8a; font-size:0.82em; line-height:1.5;" data-i18n="cl_v94_previsione_desc"></div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:12px; align-items:flex-start; padding:11px 14px; background:#1c2230; border-radius:10px; border-left:3px solid #bb86fc; box-shadow:0 0 0 1px rgba(0,0,0,0.15); margin-bottom:8px;">
+                    <span style="flex-shrink:0; color:#bb86fc;"><svg width="24" height="24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-bulb"/></svg></span>
+                    <div>
+                        <div style="font-weight:700; color:#bb86fc; font-size:0.9em; margin-bottom:3px;" data-i18n="cl_v94_consigli_title">Consigli per la notte</div>
+                        <div style="color:#6e7a8a; font-size:0.82em; line-height:1.5;" data-i18n="cl_v94_consigli_desc"></div>
+                    </div>
+                </div>
+                <div style="display:flex; gap:12px; align-items:flex-start; padding:11px 14px; background:#1c2230; border-radius:10px; border-left:3px solid #58a6ff; box-shadow:0 0 0 1px rgba(0,0,0,0.15); margin-bottom:8px;">
+                    <span style="flex-shrink:0; color:#58a6ff;"><svg width="24" height="24" style="display:inline-block;vertical-align:middle;flex-shrink:0" stroke="currentColor" fill="none"><use href="#i-globe"/></svg></span>
+                    <div>
+                        <div style="font-weight:700; color:#58a6ff; font-size:0.9em; margin-bottom:3px;" data-i18n="cl_v94_meteo_title">Si parte dal Meteo</div>
+                        <div style="color:#6e7a8a; font-size:0.82em; line-height:1.5;" data-i18n="cl_v94_meteo_desc"></div>
                     </div>
                 </div>
 
@@ -3427,13 +3442,14 @@ svg.adp-ico { display:inline-block; vertical-align:middle; flex-shrink:0; }
 
     <script>
         (function() {
-            const CURRENT_VERSION = '9.3';
+            const CURRENT_VERSION = '9.4';
             const STORAGE_KEY = 'ad_last_version';
 
             // ── Storico versioni precedenti (v9.2) ──────────────────────
             // Titoli dalle chiavi changelog già presenti in i18n.js (4 lingue).
             // A ogni nuova versione: aggiungere in cima la versione appena sostituita.
             const CL_STORICO = [
+                ['9.3', '03/12/2026', ['cl_v93_ordine','cl_v93_nomifile','cl_v93_carddso','cl_v93_fix']],
                 ['9.2', '30/11/2026', ['cl_v92_smarttel','cl_v92_stseq','cl_v92_nomi','cl_v92_report']],
                 ['9.1', '10/11/2026', ['cl_v91_gain','cl_v91_filtri','cl_v91_lp']],
                 ['9.0', '07/11/2026', ['cl_v90_meteo','cl_v90_nubi','cl_v90_sezioni','cl_v90_planetario','cl_v90_dossier','cl_v90_data','cl_v90_analisi','cl_v90_sensore','cl_v90_mobile']],
