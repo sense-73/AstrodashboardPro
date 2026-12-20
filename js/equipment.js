@@ -48,6 +48,13 @@
             { nome: "Apertura 75Q",               focale: 405,  diametro: 75,  otaType: "apo",     deltaT: 2.0 },
             { nome: "Apertura CarbonStar 150",    focale: 600,  diametro: 150, otaType: "newton",  deltaT: 4.0 },
             { nome: "Apertura CarbonStar 200",    focale: 800,  diametro: 200, otaType: "newton",  deltaT: 4.0 },
+            // Ritchey-Chrétien GSO (venduti anche col marchio Tecnosky: stessa ottica)
+            { nome: "GSO / Tecnosky RC6 f/9",                focale: 1370, diametro: 152, otaType: "sct",     deltaT: 0.8 },
+            { nome: "GSO / Tecnosky RC8 f/8",                focale: 1624, diametro: 203, otaType: "sct",     deltaT: 0.8 },
+            { nome: "GSO / Tecnosky RC10 f/8",               focale: 2000, diametro: 254, otaType: "sct",     deltaT: 0.8 },
+            { nome: "GSO / Tecnosky RC12 f/8",               focale: 2432, diametro: 304, otaType: "sct",     deltaT: 0.8 },
+            { nome: "GSO / Tecnosky RC14 f/8",               focale: 2848, diametro: 356, otaType: "sct",     deltaT: 0.8 },
+            { nome: "GSO / Tecnosky RC16 f/8",               focale: 3250, diametro: 406, otaType: "sct",     deltaT: 0.8 },
         ];
 
         // ── 9.x: SMART TELESCOPE — ottica e sensore integrato (30/11/2026) ──────
@@ -535,12 +542,27 @@
             document.getElementById('save-telescope-name').style.borderColor = '#555';
             document.getElementById('save-telescope-modal').style.display = 'none';
 
+            // A23: parseFloat (non parseInt) per non perdere i decimali; il menu
+            // viene poi impostato con gli stessi valori numerici salvati.
+            let fN = parseFloat(f), dN = parseFloat(d);
+            // Tipo telescopio scelto nella finestra (prima ignorato: tutti diventavano APO)
+            const DT_OTA = { apo: 2.0, achro: 2.5, newton: 4.0, sct: 0.8 };
+            let otaSel  = document.getElementById('save-telescope-ota-type');
+            let otaType = (otaSel && DT_OTA[otaSel.value] !== undefined) ? otaSel.value : 'apo';
+            let deltaT  = DT_OTA[otaType];
+
             let customTels = _lsGetJSON('ad_custom_telescopes', []);
-            customTels.push({ nome: nome, focale: parseInt(f), diametro: parseInt(d) });
+            customTels.push({ nome: nome, focale: fN, diametro: dN, otaType: otaType, deltaT: deltaT });
             localStorage.setItem('ad_custom_telescopes', JSON.stringify(customTels));
 
             popolaMenuAttrezzatura();
-            document.getElementById('preset-telescope').value = `${f},${d},${nome}`;
+            document.getElementById('preset-telescope').value = `${fN},${dN},${nome}`;
+            // Il cambio di valore da codice non genera "change": aggiorna qui i campi AF
+            let otaTypeEl = document.getElementById('af-ota-type');
+            let deltaTEl  = document.getElementById('af-delta-t');
+            if (otaTypeEl) otaTypeEl.value = otaType;
+            if (deltaTEl)  deltaTEl.value  = deltaT;
+            if (typeof aggiornaStimaAF === 'function') aggiornaStimaAF();
         }
 
         function apriEliminaTelescopio() {
